@@ -557,7 +557,7 @@ class GameScene extends Phaser.Scene {
             this.showRestartButton();
         }
 
-        this.scoreText.setText('SCORE: ' + this.score);
+        this.scoreText.setText('SCORE: ' + this.score + '\nHIGH: ' + this.highScore);
         this.livesText.setText('LIVES: ' + this.lives);
         this.levelText.setText('LEVEL: ' + this.level);
     }
