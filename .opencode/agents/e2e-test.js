@@ -29,6 +29,7 @@ if (fs.existsSync(testConfigPath)) {
     const lines = content.split('\n').filter(l => l.trim());
     for (const line of lines) {
         const trimmed = line.trim();
+        if (trimmed.startsWith('#')) continue;
         const match = trimmed.match(/^(\d+)\.\s+(.+)$/);
         if (match) {
             gameSteps.push({ num: parseInt(match[1]), cmd: match[2].trim() });
