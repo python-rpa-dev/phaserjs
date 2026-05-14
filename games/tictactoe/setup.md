@@ -111,6 +111,7 @@ games/tictactoe/
 | 11 | symbolByCell Map replaces position-based symbol lookup in removeSymbol | ✅ Complete |
 | 12 | Ghost preview (faint X) on cell hover, Settings.loadScore() in game.js | ✅ Complete |
 | 13 | Replay animation for AI moves (slide-in from random offset with spin) | ✅ Complete |
+| 14 | Ghost preview pulse before AI move on hard difficulty | ✅ Complete |
 
 ---
 
