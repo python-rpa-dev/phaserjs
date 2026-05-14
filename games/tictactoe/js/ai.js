@@ -23,7 +23,7 @@ const AI = {
                 const pos = scene.getCellPosition(moveRef.r, moveRef.c);
                 Effects.placeSymbol(scene, pos.x, pos.y, 'O');
 
-                if (scene.moveHistory.length > 6) {
+                if (Settings.rollingWindow && scene.moveHistory.length > Settings.windowSize) {
                     const oldest = scene.moveHistory.shift();
                     scene.board[oldest.r][oldest.c] = 0;
                     scene.removeSymbol(oldest.r, oldest.c);
