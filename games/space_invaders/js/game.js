@@ -40,6 +40,119 @@ function initSounds() {
     return window._siSounds;
 }
 
+class StartScene extends Phaser.Scene {
+    constructor() { super('StartScene'); }
+
+    create() {
+        console.log('StartScene created');
+        this.cameras.main.setBackgroundColor('#000000');
+
+        // Title
+        this.add.text(400, 180, 'SPACE INVADERS', {
+            fontSize: '64px', fontFamily: '"VT323", Courier New, monospace', fill: '#00ff00',
+        }).setOrigin(0.5).setDepth(100);
+
+        // Subtitle
+        this.add.text(400, 280, 'HIGH SCORE: ' + (parseInt(localStorage.getItem('si_highScore')) || 0), {
+            fontSize: '28px', fontFamily: '"VT323", Courier New, monospace', fill: '#ffffff',
+        }).setOrigin(0.5).setDepth(100);
+
+        // Blinking "press to start"
+        this.startText = this.add.text(400, 420, 'PRESS ANY KEY TO START', {
+            fontSize: '32px', fontFamily: '"VT323", Courier New, monospace', fill: '#ffffff',
+        }).setOrigin(0.5).setDepth(100);
+
+        this.blinkTimer = 0;
+        this.blinkVisible = true;
+
+        // Decorative aliens
+        const alienTypes = ['alien0', 'alien1', 'alien2'];
+        alienTypes.forEach((type, i) => {
+            const alien = this.add.sprite(300 + i * 100, 530, type);
+            alien.setScale(3);
+            alien.setAlpha(0.4);
+        });
+
+        this.input.keyboard.once('keydown', () => this.goToGame());
+        this.input.once('pointerdown', () => this.goToGame());
+    }
+
+    goToGame() {
+        console.log('Starting game');
+        this.createTextures();
+        initSounds();
+        this.scene.start('GameScene');
+    }
+
+    createTextures() {
+        const g = this.make.graphics({ x: 0, y: 0, add: false });
+        g.fillStyle(0x00ff00);
+        g.fillTriangle(8, 0, 0, 16, 16, 16);
+        g.fillRect(6, 16, 4, 4); g.fillRect(14, 16, 4, 4);
+        g.fillRect(4, 20, 24, 4); g.fillRect(2, 24, 28, 4);
+        g.generateTexture('player', 32, 28); g.destroy();
+
+        let gr;
+        gr = this.make.graphics({ x: 0, y: 0, add: false });
+        gr.fillStyle(0xff0000);
+        gr.fillRect(8, 0, 8, 4); gr.fillRect(4, 4, 16, 4); gr.fillRect(0, 8, 24, 8);
+        gr.fillRect(4, 16, 4, 4); gr.fillRect(16, 16, 4, 4);
+        gr.fillRect(6, 24, 4, 4); gr.fillRect(14, 24, 4, 4);
+        gr.fillStyle(0x000000); gr.fillRect(6, 10, 4, 4); gr.fillRect(14, 10, 4, 4);
+        gr.generateTexture('alien0', 24, 28); gr.destroy();
+        gr = this.make.graphics({ x: 0, y: 0, add: false });
+        gr.fillStyle(0x0000ff);
+        gr.fillRect(4, 0, 16, 4); gr.fillRect(0, 4, 24, 4); gr.fillRect(4, 8, 16, 8);
+        gr.fillRect(0, 16, 4, 4); gr.fillRect(8, 16, 4, 4); gr.fillRect(16, 16, 4, 4);
+        gr.fillRect(0, 20, 4, 4); gr.fillRect(20, 20, 4, 4);
+        gr.fillRect(4, 24, 4, 4); gr.fillRect(16, 24, 4, 4);
+        gr.fillStyle(0xffffff); gr.fillRect(6, 10, 4, 4); gr.fillRect(14, 10, 4, 4);
+        gr.generateTexture('alien1', 24, 28); gr.destroy();
+        gr = this.make.graphics({ x: 0, y: 0, add: false });
+        gr.fillStyle(0x00ffff);
+        gr.fillRect(8, 0, 8, 4); gr.fillRect(4, 4, 16, 4); gr.fillRect(0, 8, 24, 8);
+        gr.fillRect(4, 16, 16, 4); gr.fillRect(0, 20, 4, 4); gr.fillRect(8, 20, 4, 4);
+        gr.fillRect(16, 20, 4, 4); gr.fillRect(0, 24, 4, 4); gr.fillRect(20, 24, 4, 4);
+        gr.fillStyle(0x000000); gr.fillRect(6, 10, 4, 4); gr.fillRect(14, 10, 4, 4);
+        gr.generateTexture('alien2', 24, 28); gr.destroy();
+
+        gr = this.make.graphics({ x: 0, y: 0, add: false });
+        gr.fillStyle(0xffffff); gr.fillRect(0, 0, 3, 10);
+        gr.generateTexture('playerBullet', 3, 10); gr.destroy();
+        gr = this.make.graphics({ x: 0, y: 0, add: false });
+        gr.fillStyle(0xffffff); gr.fillRect(0, 0, 3, 12);
+        gr.generateTexture('alienBullet', 3, 12); gr.destroy();
+
+        gr = this.make.graphics({ x: 0, y: 0, add: false });
+        gr.fillStyle(0xffaa00); gr.fillCircle(8, 8, 8);
+        gr.generateTexture('explosion', 16, 16); gr.destroy();
+
+        const patterns = [
+            [[0,0,32,4],[0,4,4,4],[28,4,4,4],[0,8,4,8],[28,8,4,8],[4,16,24,4],[4,20,4,4],[24,20,4,4],[8,24,16,4]],
+            [[0,0,32,4],[0,4,4,4],[28,4,4,4],[0,8,4,4],[28,8,4,4],[4,16,24,4],[4,20,4,4],[24,20,4,4],[8,24,16,4]],
+            [[0,0,32,4],[0,4,4,4],[28,4,4,4],[0,8,4,2],[28,8,4,2],[4,16,12,4],[4,20,4,4],[24,20,4,4],[8,24,16,4]],
+            [[0,0,32,4],[0,4,4,4],[28,4,4,4],[4,16,8,4],[4,20,4,4],[24,20,4,4],[8,24,16,4]],
+            [],
+        ];
+        patterns.forEach((rects, i) => {
+            const mg = this.make.graphics({ x: 0, y: 0, add: false });
+            mg.fillStyle(0x00ff00);
+            rects.forEach(([x, y, w, h]) => mg.fillRect(x, y, w, h));
+            mg.generateTexture('barrier' + i, 32, 28);
+            mg.destroy();
+        });
+    }
+
+    update(time) {
+        this.blinkTimer += time.delta;
+        if (this.blinkTimer > 500) {
+            this.blinkTimer = 0;
+            this.blinkVisible = !this.blinkVisible;
+            this.startText.setVisible(this.blinkVisible);
+        }
+    }
+}
+
 class BootScene extends Phaser.Scene {
     constructor() { super('BootScene'); }
     preload() {
@@ -118,7 +231,7 @@ class BootScene extends Phaser.Scene {
             g.destroy();
         });
     }
-    create() { this.scene.start('GameScene'); }
+    create() { this.scene.start('StartScene'); }
 }
 
 class GameScene extends Phaser.Scene {
@@ -230,29 +343,29 @@ class GameScene extends Phaser.Scene {
 
     createUI() {
         this.scoreText = this.add.text(16, 10, 'SCORE: 0\nHIGH: 0', {
-            fontSize: '20px', fontFamily: 'Courier New, monospace', fill: '#ffffff',
+            fontSize: '20px', fontFamily: 'VT323, Courier New, monospace', fill: '#ffffff',
         }).setDepth(100);
         this.livesText = this.add.text(600, 10, 'LIVES: 3', {
-            fontSize: '20px', fontFamily: 'Courier New, monospace', fill: '#ffffff',
+            fontSize: '20px', fontFamily: 'VT323, Courier New, monospace', fill: '#ffffff',
         }).setDepth(100);
         this.levelText = this.add.text(370, 10, 'LEVEL: 1', {
-            fontSize: '20px', fontFamily: 'Courier New, monospace', fill: '#ffffff',
+            fontSize: '20px', fontFamily: 'VT323, Courier New, monospace', fill: '#ffffff',
         }).setDepth(100);
 
         this.messageText = this.add.text(400, 250, '', {
-            fontSize: '48px', fontFamily: 'Courier New, monospace', fill: '#ffffff', align: 'center',
+            fontSize: '48px', fontFamily: 'VT323, Courier New, monospace', fill: '#ffffff', align: 'center',
         }).setDepth(200).setOrigin(0.5).setVisible(false);
         this.subText = this.add.text(400, 320, '', {
-            fontSize: '24px', fontFamily: 'Courier New, monospace', fill: '#00ff00',
+            fontSize: '24px', fontFamily: 'VT323, Courier New, monospace', fill: '#00ff00',
         }).setDepth(200).setOrigin(0.5).setVisible(false);
 
         this.pauseOverlay = this.add.rectangle(400, 300, 800, 600, 0x000000, 0.7)
             .setDepth(150).setVisible(false);
         this.pauseText = this.add.text(400, 280, 'PAUSED', {
-            fontSize: '64px', fontFamily: 'Courier New, monospace', fill: '#ffffff',
+            fontSize: '64px', fontFamily: 'VT323, Courier New, monospace', fill: '#ffffff',
         }).setDepth(200).setOrigin(0.5).setVisible(false);
         this.pauseSubText = this.add.text(400, 360, 'Press P to resume', {
-            fontSize: '24px', fontFamily: 'Courier New, monospace', fill: '#aaaaaa',
+            fontSize: '24px', fontFamily: 'VT323, Courier New, monospace', fill: '#aaaaaa',
         }).setDepth(200).setOrigin(0.5).setVisible(false);
 
         this.createRestartButton();
@@ -265,7 +378,7 @@ class GameScene extends Phaser.Scene {
         this.restartBtnBorder = this.add.rectangle(btnX, btnY, btnW, btnH, 0x00ff00, 0.5)
             .setDepth(200).setOrigin(0.5).setVisible(false);
         this.restartBtnText = this.add.text(btnX, btnY, 'RESTART', {
-            fontSize: '24px', fontFamily: 'Courier New, monospace', fill: '#00ff00',
+            fontSize: '24px', fontFamily: 'VT323, Courier New, monospace', fill: '#00ff00',
         }).setDepth(201).setOrigin(0.5).setVisible(false);
         this.restartBtnBg.on('pointerover', () => this.restartBtnBg.setFillStyle(0x444444));
         this.restartBtnBg.on('pointerout', () => this.restartBtnBg.setFillStyle(0x333333));
@@ -684,7 +797,7 @@ const config = {
         default: 'arcade',
         arcade: { gravity: { y: 0 }, debug: false },
     },
-    scene: [BootScene, GameScene],
+    scene: [BootScene, StartScene, GameScene],
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
 };
 

@@ -124,3 +124,4 @@ All sounds generated programmatically — no external audio files:
 - **Alien destruction via barrier collision** — aliens that touch barriers are instantly killed (feels unfair)
 - **Retro CRT filter** — scanlines + slight curvature overlay for classic arcade feel
 - **Demo mode** — auto-plays after 30s of inactivity
+- **Start screen** — solves VT323 font loading issue: Phaser caches text at creation time with whatever font is available; the start screen gives the font time to load before game text is created
