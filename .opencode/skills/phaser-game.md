@@ -53,4 +53,12 @@ When writing or reviewing Phaser game code, follow these guidelines:
 - Files in `games/<game>/js/`
 - Assets in `games/<game>/assets/`
 - Entry point: `games/<game>/index.html`
-- Serve via `shared/start.bat <game>`
+- Serve via `shared/start.bat <game>` or `shared/start.py <game> [port]`
+
+### Server API
+
+While the dev server is running, you can switch games and trigger reloads:
+
+- `curl http://localhost:8080/switch?game=<name>` — switch served game without restart
+- `curl http://localhost:8080/reload` — send reload signal to browser
+- `curl http://localhost:8080/api/status` — get server status as JSON

@@ -70,6 +70,42 @@ shared\start.bat gravity_lab 8081
 
 The server runs on `http://localhost:<port>`.
 
+### Game Switching API
+
+While the server is running, you can switch to a different game without restarting:
+
+```
+curl http://localhost:8080/switch?game=space_invaders
+```
+
+Available endpoints:
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /switch?game=<name>` | Switch served game directory |
+| `GET /reload` | Send reload signal to connected clients |
+| `GET /api/status` | Show current server status (JSON) |
+| `GET /api/watch` | SSE connection for reload events |
+
+Example responses:
+
+```json
+// GET /switch?game=tictactoe
+{
+  "status": "ok",
+  "serving": "tictactoe",
+  "path": "C:/proj/phaserjs/games/tictactoe"
+}
+
+// GET /api/status
+{
+  "status": "ok",
+  "serving": "tictactoe",
+  "port": 8080,
+  "clients": 1
+}
+```
+
 ### Error Checking
 
 Use `check-game.js` to check a game for console errors and warnings:
