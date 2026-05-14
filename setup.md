@@ -50,7 +50,7 @@ Each game's `setup.md` should include:
 
 ### Development Server
 
-Use the shared `start.bat` script to launch a game:
+Use the shared `start.bat` or `start.py` script to launch a game:
 
 ```
 shared\start.bat <game> [port]
@@ -65,6 +65,8 @@ Examples:
 shared\start.bat tictactoe
 shared\start.bat gravity_lab 8081
 ```
+
+> `start.bat` delegates to `start.py` for cross-platform compatibility.
 
 The server runs on `http://localhost:<port>`.
 

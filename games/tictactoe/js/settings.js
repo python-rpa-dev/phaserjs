@@ -79,3 +79,9 @@ function resetScore() {
 }
 
 loadSettings();
+
+Settings.loadScore = loadScore;
+Settings.saveScore = saveScore;
+Settings.resetScore = resetScore;
+Settings.loadSettings = loadSettings;
+Settings.save = saveSettings;

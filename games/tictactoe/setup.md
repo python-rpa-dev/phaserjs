@@ -1,6 +1,6 @@
 # Tic Tac Toe - Project Specifications
 
-## Version: 0.1
+## Version: 0.2
 
 ## Status: Complete
 
@@ -107,6 +107,7 @@ games/tictactoe/
 | 7 | Sound on/off toggle button | ✅ Complete |
 | 8 | Layout: board shifted up, more breathing room | ✅ Complete |
 | 9 | Sound toggle icon synced with loaded settings | ✅ Complete |
+| 10 | Centralize settings functions on Settings object; effects.placeSymbol returns text object; start.bat delegates to start.py | ✅ Complete |
 
 ---
 

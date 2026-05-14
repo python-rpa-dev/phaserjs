@@ -71,7 +71,7 @@ const UI = {
 
     createScoreboard(scene) {
         const { centerX } = scene.cameras.main;
-        const score = loadScore();
+        const score = Settings.loadScore();
 
         scene.scoreText = scene.add.text(centerX + 80, 50,
             `X: ${score.wins}  O: ${score.losses}  Draw: ${score.draws}  AI: ${Settings.difficulty.charAt(0).toUpperCase() + Settings.difficulty.slice(1)}`, {
@@ -224,7 +224,7 @@ const UI = {
                 Audio.init();
                 Audio.play('click');
                 Settings.difficulty = diff;
-                saveSettings();
+                Settings.save();
                 UI.updateDifficultyButtons(scene);
                 UI.updateScoreboard(scene);
                 scene.difficultyButtons.forEach((btn, j) => {
@@ -243,7 +243,7 @@ const UI = {
                 Audio.init();
                 Audio.play('click');
                 Settings.difficulty = diff;
-                saveSettings();
+                Settings.save();
                 UI.updateDifficultyButtons(scene);
                 UI.updateScoreboard(scene);
                 scene.difficultyButtons.forEach((btn, j) => {
@@ -281,7 +281,7 @@ const UI = {
             Audio.init();
             Audio.play('click');
             Settings.rollingWindow = !Settings.rollingWindow;
-            saveSettings();
+            Settings.save();
             rollBg.setFillStyle(Settings.rollingWindow ? 0x5a5a9a : 0x2a2a4e);
             rollText.setText(Settings.rollingWindow ? 'Endless Battle: ON' : 'Endless Battle: OFF');
             rollText.setStyle({ fill: Settings.rollingWindow ? '#ffe66d' : '#' + Settings.colors.text.toString(16).padStart(6, '0') });
@@ -290,7 +290,7 @@ const UI = {
             Audio.init();
             Audio.play('click');
             Settings.rollingWindow = !Settings.rollingWindow;
-            saveSettings();
+            Settings.save();
             rollBg.setFillStyle(Settings.rollingWindow ? 0x5a5a9a : 0x2a2a4e);
             rollText.setText(Settings.rollingWindow ? 'Endless Battle: ON' : 'Endless Battle: OFF');
             rollText.setStyle({ fill: Settings.rollingWindow ? '#ffe66d' : '#' + Settings.colors.text.toString(16).padStart(6, '0') });
@@ -345,7 +345,7 @@ const UI = {
     },
 
     updateScoreboard(scene) {
-        const score = loadScore();
+        const score = Settings.loadScore();
         if (scene.scoreText) {
             scene.scoreText.setText(`X: ${score.wins}  O: ${score.losses}  Draw: ${score.draws}  AI: ${Settings.difficulty.charAt(0).toUpperCase() + Settings.difficulty.slice(1)}`);
         }
@@ -412,7 +412,7 @@ const UI = {
 
 function toggleSound(scene) {
     Settings.soundEnabled = !Settings.soundEnabled;
-    saveSettings();
+    Settings.save();
     if (scene.soundBtnText) {
         scene.soundBtnText.setText(Settings.soundEnabled ? '🔊' : '🔇');
     }

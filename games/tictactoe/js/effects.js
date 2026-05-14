@@ -19,6 +19,8 @@ const Effects = {
             duration: Settings.animationDuration,
             ease: 'Back.out'
         });
+
+        return text;
     },
 
     drawWinLine(scene, cells) {
