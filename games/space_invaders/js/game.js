@@ -127,6 +127,7 @@ class GameScene extends Phaser.Scene {
     create() {
         this.sounds = initSounds();
         this.score = 0;
+        this.highScore = parseInt(localStorage.getItem('si_highScore')) || 0;
         this.lives = 3;
         this.level = 1;
         this.gameOver = false;
@@ -227,7 +228,7 @@ class GameScene extends Phaser.Scene {
     }
 
     createUI() {
-        this.scoreText = this.add.text(16, 10, 'SCORE: 0', {
+        this.scoreText = this.add.text(16, 10, 'SCORE: 0\nHIGH: 0', {
             fontSize: '20px', fontFamily: 'Courier New, monospace', fill: '#ffffff',
         }).setDepth(100);
         this.livesText = this.add.text(600, 10, 'LIVES: 3', {
@@ -457,6 +458,10 @@ class GameScene extends Phaser.Scene {
                         this.playerInvulnerable = false;
                     });
                     if (this.lives <= 0) {
+                        if (this.score > this.highScore) {
+                            this.highScore = this.score;
+                            localStorage.setItem('si_highScore', this.highScore);
+                        }
                         this.gameOver = true;
                         this.messageText.setText('GAME OVER!\nFINAL SCORE: ' + this.score);
                         this.messageText.setColor('#ff0000');
@@ -561,7 +566,6 @@ class GameScene extends Phaser.Scene {
         const aliveCount = this.aliens.getChildren().filter(a => a.alive && a.active).length;
         if (aliveCount === 0) return;
         const speedMultiplier = 1 + (55 - aliveCount) / 55 * 2;
-        const currentSpeed = this.alienSpeed * speedMultiplier;
         this.alienStepTimer += s;
         const stepInterval = this.alienStepInterval / (speedMultiplier * (1 + (this.level - 1) * 0.15));
         if (this.alienStepTimer >= stepInterval) {
@@ -577,6 +581,7 @@ class GameScene extends Phaser.Scene {
                 this.alienDirection *= -1;
                 aliveAliens.forEach(a => { a.y += this.alienDropDistance; });
             } else {
+                const currentSpeed = this.alienSpeed * speedMultiplier;
                 aliveAliens.forEach(a => { a.x += currentSpeed * this.alienDirection * 60 * s; });
             }
             this.sounds.play('step', 0.3);
@@ -596,7 +601,7 @@ class GameScene extends Phaser.Scene {
 
         for (let i = 0; i < fireCount; i++) {
             const alien = shuffled[i];
-            const bullet = this.add.rectangle(alien.x, alien.y + 14, 3, 12, 0xffffff);
+            const bullet = this.add.rectangle(alien.x, alien.y + 14, 3, 12, 0xff4444);
             bullet.setDepth(6);
             bullet.isPlayerBullet = false;
             bullet.markedForDestroy = false;
