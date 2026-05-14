@@ -98,18 +98,18 @@ class GameScene extends Phaser.Scene {
             this.statusText.setStyle({ fill: '#ffe66d' });
             Effects.blinkText(this, this.statusText);
             Audio.play('win');
-            const score = loadScore();
+            const score = Settings.loadScore();
             score.wins++;
-            saveScore(score);
+            Settings.saveScore(score);
         } else {
             Effects.screenShake(this);
             this.statusText.setText("Computer wins!");
             this.statusText.setStyle({ fill: '#ff6b6b' });
             Effects.blinkText(this, this.statusText);
             Audio.play('lose');
-            const score = loadScore();
+            const score = Settings.loadScore();
             score.losses++;
-            saveScore(score);
+            Settings.saveScore(score);
         }
 
         UI.updateScoreboard(this);
@@ -122,9 +122,9 @@ class GameScene extends Phaser.Scene {
         this.statusText.setStyle({ fill: '#e0e0e0' });
         Effects.blinkText(this, this.statusText);
         Audio.play('draw');
-        const score = loadScore();
+        const score = Settings.loadScore();
         score.draws++;
-        saveScore(score);
+        Settings.saveScore(score);
         UI.updateScoreboard(this);
         UI.showRestartButton(this);
     }
