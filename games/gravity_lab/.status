@@ -1,0 +1,27 @@
+# Status: INCOMPLETE
+
+## Gravity Lab — Phaser.js Grid Game
+
+**State**: Grid rendering not working. Board fill and elements render correctly, but grid lines are not visible on the board.
+
+**Known issues**:
+- Grid lines drawn with `Phaser.Graphics.lineTo()` after `strokeRoundedRect()` on a separate graphics object do not render visibly
+- Phaser CDN `https://cdn.jsdelivr.net/npm/phaser@3.85.2/dist/phaser.min.js` does not load in headless browser (puppeteer check-game)
+- `Phaser.GameManager.list` API unavailable for scene inspection in check-game.js
+
+**Files ready to commit** (deferred):
+- `games/gravity_lab/index.html`
+- `games/gravity_lab/js/game.js`
+- `games/gravity_lab/js/gravity.js`
+- `games/gravity_lab/js/solver.js`
+- `games/gravity_lab/js/levels.js`
+- `games/gravity_lab/js/techtree.js`
+- `games/gravity_lab/js/audio.js`
+- `games/gravity_lab/js/settings.js`
+- `games/gravity_lab/js/ui.js`
+- `games/gravity_lab/setup.md`
+
+**To fix before completion**:
+1. Investigate Phaser.Graphics grid line rendering — may need to use `Phaser.GameObjects.Line` or draw grid as part of the board fill graphics in a single batch
+2. Verify grid renders in a real browser (not just headless puppeteer)
+3. Test with multiple grid sizes (6x6, 7x7, 8x8)

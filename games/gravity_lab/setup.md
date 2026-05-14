@@ -71,7 +71,12 @@ gravity_lab/
 - Shared `start.bat` for local testing.
 
 ## Implementation Status
-- Not started
+- **INCOMPLETE** — Grid lines not rendering visibly on the board
+- Board fill, obstacles, target, and ball rendering correctly
+- `Settings.gridSize` hardcoding fixed — all UI functions now use `level.gridSize`
+- Grid rendering split into separate graphics objects (`boardFill` + `gridLines`)
+- Phaser.Graphics `moveTo`/`lineTo` after `strokeRoundedRect` does not produce visible grid lines
+- Needs investigation: Phaser.Graphics batch/rendering order issue
 
 ## Specs
 - Grid-based puzzle with physics-driven ball movement.

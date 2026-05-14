@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gravity Lab</title>
+    <link rel="icon" href="data:;base64,=">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0f0f23;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.85.2/dist/phaser.min.js"></script>
+</head>
+<body>
+    <script src="js/settings.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/levels.js"></script>
+    <script src="js/solver.js"></script>
+    <script src="js/techtree.js"></script>
+    <script src="js/gravity.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+    <script>
+        let errors = [];
+
+        window.addEventListener('error', (e) => {
+            errors.push(e.message);
+            showErrors();
+        });
+
+        window.addEventListener('unhandledrejection', (e) => {
+            errors.push('Unhandled promise: ' + e.reason);
+            showErrors();
+        });
+
+        function showErrors() {
+            let div = document.getElementById('error-panel');
+            if (!div) {
+                div = document.createElement('div');
+                div.id = 'error-panel';
+                div.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#1a0000;color:#ff6b6b;font:12px monospace;padding:8px;z-index:9999;max-height:200px;overflow:auto;display:none;';
+                document.body.appendChild(div);
+            }
+            div.style.display = errors.length > 0 ? 'block' : 'none';
+            div.innerHTML = '<strong>Errors (' + errors.length + '):</strong><br>' + errors.map(e => e).join('<br>');
+        }
+
+        function startGame() {
+            if (typeof Phaser === 'undefined') {
+                setTimeout(startGame, 100);
+                return;
+            }
+            const config = window.__PHASER_CONFIG__;
+            const game = new Phaser.Game(config);
+        }
+        window.addEventListener('DOMContentLoaded', startGame);
+    </script>
+</body>
+</html>
