@@ -83,6 +83,7 @@ games/tictactoe/
 │   ├── ai.js           # AI logic (Easy/Medium/Hard strategies, minimax)
 │   ├── ui.js           # UI rendering (scoreboard, buttons, settings panel)
 │   ├── effects.js      # Visual effects (particles, animations, blink)
+│   ├── audio.js        # Sound effects via Web Audio API
 │   └── settings.js     # Settings management (difficulty, localStorage)
 ├── assets/
 │   └── (none yet)      # Could add sounds, sprites later
@@ -100,12 +101,28 @@ games/tictactoe/
 | 3 | UI polish (scoreboard, settings panel, animations) | ✅ Complete |
 | 4 | Visual effects (confetti, screen shake, blinking text) | ✅ Complete |
 | 5 | Responsive design & cross-browser testing | ✅ Complete |
+| 6 | Sound effects (move, win, lose, hover) | ✅ Complete |
+| 7 | Sound on/off toggle button | ✅ Complete |
+| 8 | Layout: board shifted up, more breathing room | ✅ Complete |
+
+---
+
+## Future Enhancements
+
+- **Two-player mode** — toggle between vs AI and local 2-player
+- **Undo last move** — let the player undo their last move
+- **Game history** — view past game results or replay moves
+- **Board theme customization** — different color schemes
+- **Mobile touch optimizations** — larger tap targets, portrait layout
+- **Animated board transitions** — fade/slide between games
+- **Achievements** — e.g., "win 5 times", "win on first move", "perfect game"
+- **Difficulty hint** — show which cells are winning/blocking moves on hard mode
+- **Confetti color customization** — let players pick their celebration colors
 
 ---
 
 ## Known Limitations
 
-- No sound effects
 - No mobile-specific optimizations
 - No game history or replay
 - No two-player mode

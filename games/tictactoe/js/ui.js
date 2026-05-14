@@ -2,11 +2,12 @@ const UI = {
     createGrid(scene) {
         const { centerX, centerY } = scene.cameras.main;
         const { cellSize, gap } = Settings;
+        const offsetY = scene.boardOffsetY || 0;
 
         for (let row = 0; row < 3; row++) {
             for (let col = 0; col < 3; col++) {
                 const x = centerX - cellSize * 1.5 + col * (cellSize + gap) + cellSize / 2;
-                const y = centerY - cellSize * 1.5 + row * (cellSize + gap) + cellSize / 2;
+                const y = centerY - cellSize * 1.5 + row * (cellSize + gap) + cellSize / 2 + offsetY;
 
                 const cell = scene.add.rectangle(x, y, cellSize, cellSize, 0x16213e)
                     .setStrokeStyle(2, Settings.colors.gridLine)
@@ -20,6 +21,8 @@ const UI = {
                     if (!cell.getData('hovered') && scene.board[row][col] === 0 && !scene.gameOver && scene.currentPlayer === 'X') {
                         cell.setFillStyle(Settings.colors.cellHover);
                         cell.setData('hovered', true);
+                        Audio.init();
+                        Audio.play('hover');
                     }
                 });
 
@@ -35,6 +38,7 @@ const UI = {
                         cell.setFillStyle(0x16213e);
                         cell.setData('hovered', false);
                     }
+                    Audio.init();
                     scene.makeMove(row, col);
                 });
             }
@@ -57,7 +61,8 @@ const UI = {
 
     createStatusText(scene) {
         const { centerX, centerY } = scene.cameras.main;
-        scene.statusText = scene.add.text(centerX, centerY + Settings.cellSize * 2.2,
+        const offsetY = scene.boardOffsetY || 0;
+        scene.statusText = scene.add.text(centerX, centerY + Settings.cellSize * 2.2 + offsetY,
             "Your turn (X)", {
             fontSize: Settings.textFontSize + 'px',
             fill: '#' + Settings.colors.text.toString(16).padStart(6, '0')
@@ -77,7 +82,8 @@ const UI = {
 
     createRestartButton(scene) {
         const { centerX, centerY } = scene.cameras.main;
-        const btnY = centerY + Settings.cellSize * 2.8;
+        const offsetY = scene.boardOffsetY || 0;
+        const btnY = centerY + Settings.cellSize * 2.8 + offsetY;
 
         scene.restartBtnBg = scene.add.rectangle(centerX, btnY, 160, 50, 0x4a4a8a)
             .setInteractive({ useHandCursor: true })
@@ -89,12 +95,14 @@ const UI = {
 
         scene.restartBtnBg.on('pointerover', () => {
             scene.restartBtnBg.setFillStyle(0x5a5a9a);
+            Audio.init();
+            Audio.play('hover');
         });
         scene.restartBtnBg.on('pointerout', () => {
             scene.restartBtnBg.setFillStyle(0x4a4a8a);
         });
-        scene.restartBtnBg.on('pointerdown', () => scene.restart());
-        scene.restartBtnText.on('pointerdown', () => scene.restart());
+        scene.restartBtnBg.on('pointerdown', () => { Audio.init(); scene.restart(); });
+        scene.restartBtnText.on('pointerdown', () => { Audio.init(); scene.restart(); });
     },
 
     showRestartButton(scene) {
@@ -118,21 +126,48 @@ const UI = {
     createSettingsButton(scene) {
         const { centerX } = scene.cameras.main;
 
-        scene.settingsBtnBg = scene.add.rectangle(60, 50, 100, 40, 0x4a4a8a)
+        // Sound toggle button
+        scene.soundBtnBg = scene.add.rectangle(170, 50, 60, 40, 0x4a4a8a)
             .setInteractive({ useHandCursor: true });
-        scene.settingsBtnText = scene.add.text(60, 50, "Settings", {
+        scene.soundBtnText = scene.add.text(170, 50, "🔊", {
+            fontSize: '18px'
+        }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+        scene.soundBtnBg.on('pointerover', () => {
+            scene.soundBtnBg.setFillStyle(0x5a5a9a);
+            Audio.init();
+            Audio.play('hover');
+        });
+        scene.soundBtnBg.on('pointerout', () => {
+            scene.soundBtnBg.setFillStyle(0x4a4a8a);
+        });
+        scene.soundBtnBg.on('pointerdown', () => {
+            Audio.init();
+            toggleSound(scene);
+        });
+        scene.soundBtnText.on('pointerdown', () => {
+            Audio.init();
+            toggleSound(scene);
+        });
+
+        // Settings button
+        scene.settingsBtnBg = scene.add.rectangle(240, 50, 100, 40, 0x4a4a8a)
+            .setInteractive({ useHandCursor: true });
+        scene.settingsBtnText = scene.add.text(240, 50, "Settings", {
             fontSize: '18px',
             fill: '#ffffff'
         }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
         scene.settingsBtnBg.on('pointerover', () => {
             scene.settingsBtnBg.setFillStyle(0x5a5a9a);
+            Audio.init();
+            Audio.play('hover');
         });
         scene.settingsBtnBg.on('pointerout', () => {
             scene.settingsBtnBg.setFillStyle(0x4a4a8a);
         });
-        scene.settingsBtnBg.on('pointerdown', () => scene.toggleSettingsPanel());
-        scene.settingsBtnText.on('pointerdown', () => scene.toggleSettingsPanel());
+        scene.settingsBtnBg.on('pointerdown', () => { Audio.init(); scene.toggleSettingsPanel(); });
+        scene.settingsBtnText.on('pointerdown', () => { Audio.init(); scene.toggleSettingsPanel(); });
     },
 
     createSettingsPanel(scene) {
@@ -178,12 +213,16 @@ const UI = {
             bg.on('pointerover', () => {
                 if (Settings.difficulty !== diff) {
                     bg.setFillStyle(0x6a6aa0);
+                    Audio.init();
+                    Audio.play('hover');
                 }
             });
             bg.on('pointerout', () => {
                 bg.setFillStyle(Settings.difficulty === diff ? 0x5a5a9a : 0x2a2a4e);
             });
             bg.on('pointerdown', () => {
+                Audio.init();
+                Audio.play('click');
                 Settings.difficulty = diff;
                 saveSettings();
                 UI.updateDifficultyButtons(scene);
@@ -201,6 +240,8 @@ const UI = {
                 }
             });
             text.on('pointerdown', () => {
+                Audio.init();
+                Audio.play('click');
                 Settings.difficulty = diff;
                 saveSettings();
                 UI.updateDifficultyButtons(scene);
@@ -234,9 +275,11 @@ const UI = {
 
         scene.rollingWindowBtn = { bg: rollBg, text: rollText };
 
-        rollBg.on('pointerover', () => rollBg.setFillStyle(0x6a6aa0));
+        rollBg.on('pointerover', () => { rollBg.setFillStyle(0x6a6aa0); Audio.init(); Audio.play('hover'); });
         rollBg.on('pointerout', () => rollBg.setFillStyle(Settings.rollingWindow ? 0x5a5a9a : 0x2a2a4e));
         rollBg.on('pointerdown', () => {
+            Audio.init();
+            Audio.play('click');
             Settings.rollingWindow = !Settings.rollingWindow;
             saveSettings();
             rollBg.setFillStyle(Settings.rollingWindow ? 0x5a5a9a : 0x2a2a4e);
@@ -244,6 +287,8 @@ const UI = {
             rollText.setStyle({ fill: Settings.rollingWindow ? '#ffe66d' : '#' + Settings.colors.text.toString(16).padStart(6, '0') });
         });
         rollText.on('pointerdown', () => {
+            Audio.init();
+            Audio.play('click');
             Settings.rollingWindow = !Settings.rollingWindow;
             saveSettings();
             rollBg.setFillStyle(Settings.rollingWindow ? 0x5a5a9a : 0x2a2a4e);
@@ -261,10 +306,10 @@ const UI = {
             fill: '#ffffff'
         }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setVisible(false);
 
-        resetBg.on('pointerover', () => resetBg.setFillStyle(0xaa3030));
+        resetBg.on('pointerover', () => { resetBg.setFillStyle(0xaa3030); Audio.init(); Audio.play('hover'); });
         resetBg.on('pointerout', () => resetBg.setFillStyle(0x8b2020));
-        resetBg.on('pointerdown', () => scene.resetScore());
-        resetText.on('pointerdown', () => scene.resetScore());
+        resetBg.on('pointerdown', () => { Audio.init(); scene.resetScore(); });
+        resetText.on('pointerdown', () => { Audio.init(); scene.resetScore(); });
 
         scene.resetScoreBtn = { bg: resetBg, text: resetText };
 
@@ -364,3 +409,14 @@ const UI = {
         }
     }
 };
+
+function toggleSound(scene) {
+    Settings.soundEnabled = !Settings.soundEnabled;
+    saveSettings();
+    if (scene.soundBtnText) {
+        scene.soundBtnText.setText(Settings.soundEnabled ? '🔊' : '🔇');
+    }
+    if (scene.soundBtnBg) {
+        scene.soundBtnBg.setFillStyle(Settings.soundEnabled ? 0x4a4a8a : 0x8b2020);
+    }
+}

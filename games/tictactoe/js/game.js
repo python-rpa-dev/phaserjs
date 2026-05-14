@@ -10,23 +10,29 @@ class GameScene extends Phaser.Scene {
 
     create() {
         this.cellPositions = [];
+        this.cameras.main.setBackgroundColor(Settings.colors.background);
+
+        const { centerX, centerY } = this.cameras.main;
+        this.boardOffsetY = -40;
+
         UI.createGrid(this);
         UI.createStatusText(this);
         UI.createScoreboard(this);
         UI.createRestartButton(this);
         UI.createSettingsButton(this);
         UI.createSettingsPanel(this);
-
-        this.cameras.main.setBackgroundColor(Settings.colors.background);
     }
 
     makeMove(row, col) {
         if (this.gameOver || this.board[row][col] !== 0 || this.currentPlayer !== 'X' || this.settingsPanelOpen) return;
 
+        Audio.init();
+        Audio.play('click');
         this.moveHistory.push({ r: row, c: col, player: 'X' });
         this.board[row][col] = 1;
         const pos = this.getCellPosition(row, col);
         Effects.placeSymbol(this, pos.x, pos.y, 'X');
+        Audio.play('move');
 
         if (Settings.rollingWindow && this.moveHistory.length > Settings.windowSize) {
             const oldest = this.moveHistory.shift();
@@ -79,6 +85,7 @@ class GameScene extends Phaser.Scene {
             this.statusText.setText("You win! 🎉");
             this.statusText.setStyle({ fill: '#ffe66d' });
             Effects.blinkText(this, this.statusText);
+            Audio.play('win');
             const score = loadScore();
             score.wins++;
             saveScore(score);
@@ -87,6 +94,7 @@ class GameScene extends Phaser.Scene {
             this.statusText.setText("Computer wins!");
             this.statusText.setStyle({ fill: '#ff6b6b' });
             Effects.blinkText(this, this.statusText);
+            Audio.play('lose');
             const score = loadScore();
             score.losses++;
             saveScore(score);
@@ -101,6 +109,7 @@ class GameScene extends Phaser.Scene {
         this.statusText.setText("It's a draw!");
         this.statusText.setStyle({ fill: '#e0e0e0' });
         Effects.blinkText(this, this.statusText);
+        Audio.play('draw');
         const score = loadScore();
         score.draws++;
         saveScore(score);
@@ -177,9 +186,10 @@ class GameScene extends Phaser.Scene {
     getCellPosition(row, col) {
         const { centerX, centerY } = this.cameras.main;
         const { cellSize, gap } = Settings;
+        const offsetY = this.boardOffsetY || 0;
         return {
             x: centerX - cellSize * 1.5 + col * (cellSize + gap) + cellSize / 2,
-            y: centerY - cellSize * 1.5 + row * (cellSize + gap) + cellSize / 2
+            y: centerY - cellSize * 1.5 + row * (cellSize + gap) + cellSize / 2 + offsetY
         };
     }
 

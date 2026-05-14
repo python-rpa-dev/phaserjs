@@ -1,6 +1,7 @@
 const Settings = {
     difficulty: 'medium',
     rollingWindow: false,
+    soundEnabled: true,
     windowSize: 6,
     aiDelayMin: 400,
     aiDelayMax: 700,
@@ -33,6 +34,9 @@ function loadSettings() {
             if (typeof parsed.rollingWindow === 'boolean') {
                 Settings.rollingWindow = parsed.rollingWindow;
             }
+            if (typeof parsed.soundEnabled === 'boolean') {
+                Settings.soundEnabled = parsed.soundEnabled;
+            }
             if (typeof parsed.windowSize === 'number') {
                 Settings.windowSize = parsed.windowSize;
             }
@@ -45,6 +49,7 @@ function saveSettings() {
         localStorage.setItem('tictactoe_settings', JSON.stringify({
             difficulty: Settings.difficulty,
             rollingWindow: Settings.rollingWindow,
+            soundEnabled: Settings.soundEnabled,
             windowSize: Settings.windowSize
         }));
     } catch (e) { /* ignore */ }
