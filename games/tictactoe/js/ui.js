@@ -43,13 +43,13 @@ const UI = {
                 });
 
                 cell.on('pointerout', () => {
-                    if (cell.getData('hovered') && scene.board[row][col] === 0) {
+                    if (cell.getData('hovered')) {
                         cell.setFillStyle(0x16213e);
                         cell.setData('hovered', false);
-                        if (scene.ghostPreview && scene.ghostPreview[row] && scene.ghostPreview[row][col]) {
-                            scene.ghostPreview[row][col].destroy();
-                            scene.ghostPreview[row][col] = null;
-                        }
+                    }
+                    if (scene.ghostPreview && scene.ghostPreview[row] && scene.ghostPreview[row][col]) {
+                        scene.ghostPreview[row][col].destroy();
+                        scene.ghostPreview[row][col] = null;
                     }
                 });
 
