@@ -73,7 +73,7 @@ const UI = {
         const { centerX } = scene.cameras.main;
         const score = loadScore();
 
-        scene.scoreText = scene.add.text(centerX, 50,
+        scene.scoreText = scene.add.text(centerX + 80, 50,
             `X: ${score.wins}  O: ${score.losses}  Draw: ${score.draws}  AI: ${Settings.difficulty.charAt(0).toUpperCase() + Settings.difficulty.slice(1)}`, {
             fontSize: '20px',
             fill: '#' + Settings.colors.text.toString(16).padStart(6, '0')
@@ -127,9 +127,9 @@ const UI = {
         const { centerX } = scene.cameras.main;
 
         // Sound toggle button
-        scene.soundBtnBg = scene.add.rectangle(170, 50, 60, 40, 0x4a4a8a)
+        scene.soundBtnBg = scene.add.rectangle(50, 50, 60, 40, 0x4a4a8a)
             .setInteractive({ useHandCursor: true });
-        scene.soundBtnText = scene.add.text(170, 50, "🔊", {
+        scene.soundBtnText = scene.add.text(50, 50, "🔊", {
             fontSize: '18px'
         }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
@@ -151,9 +151,9 @@ const UI = {
         });
 
         // Settings button
-        scene.settingsBtnBg = scene.add.rectangle(240, 50, 100, 40, 0x4a4a8a)
+        scene.settingsBtnBg = scene.add.rectangle(125, 50, 100, 40, 0x4a4a8a)
             .setInteractive({ useHandCursor: true });
-        scene.settingsBtnText = scene.add.text(240, 50, "Settings", {
+        scene.settingsBtnText = scene.add.text(125, 50, "Settings", {
             fontSize: '18px',
             fill: '#ffffff'
         }).setOrigin(0.5).setInteractive({ useHandCursor: true });
