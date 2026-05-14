@@ -25,7 +25,7 @@ Then open `http://localhost:8080`.
 - Green ship sprite (programmatically generated)
 - Left/right movement via arrow keys
 - Shooting via spacebar (0.3s fire rate, max 3 bullets on screen)
-- 3 lives with invulnerability flash on hit
+- 3 lives with 2-second invulnerability flash on hit (alien bullets pass through during invulnerability)
 
 ### Aliens
 - 5 rows x 11 columns grid (55 total)
@@ -36,6 +36,7 @@ Then open `http://localhost:8080`.
 - Grid movement: moves horizontally, drops on edge hit
 - Speeds up as fewer aliens remain
 - Fire bursts: 1-5 aliens fire per cooldown cycle (scales with remaining count)
+- Alien bullets are red to distinguish from player bullets
 - Global 0.5s cooldown between alien fire bursts
 
 ### Barriers (Shields)
@@ -74,8 +75,9 @@ All sounds generated programmatically — no external audio files:
 - Level up fanfare (rising arpeggio)
 
 ### UI
-- Score display (top-left, white)
+- High score display (top-left, below current score, persists via localStorage)
 - Lives display (top-right, white)
+- Sound toggle button (top-right, 🔊/🔇, persists via localStorage)
 - Level display (top-center, white)
 - Game over / level complete messages (centered, large text)
 - Clickable RESTART button (appears on game over / level complete)
@@ -99,7 +101,7 @@ All sounds generated programmatically — no external audio files:
 - Manual rectangle collision detection (no physics overlaps for bullets/barriers)
 - Immediate bullet/barrier destruction on hit (no delayed cleanup)
 - Per-alien fire cooldown (0.5s global cooldown between bursts)
-- Barrier visual degradation via texture swapping based on health thresholds
+- Alien walking animation via flipX (alternates on each step)
 - Responsive scaling (FIT mode, centered)
 - 800x600 game resolution
 - 100 static star background particles
@@ -111,3 +113,14 @@ All sounds generated programmatically — no external audio files:
 - Scene restart goes through BootScene to ensure clean state
 - Audio context stored globally (`window._siAudioContext`) to survive scene transitions
 - 2-second invulnerability after player hit (alien bullets pass through)
+
+## Ideas
+
+- **Power-ups from UFO** — rapid fire, triple shot, shield drop
+- **Alien death animation** — scaling down + fade out over ~0.3s instead of instant removal
+- **Dynamic music that speeds up** — background tempo increases as aliens decrease in number
+- **Settings menu** — volume slider (0–100%) and difficulty selector (Easy / Normal / Hard)
+- **Level-specific themes** — different star patterns or background colors per level
+- **Alien destruction via barrier collision** — aliens that touch barriers are instantly killed (feels unfair)
+- **Retro CRT filter** — scanlines + slight curvature overlay for classic arcade feel
+- **Demo mode** — auto-plays after 30s of inactivity
