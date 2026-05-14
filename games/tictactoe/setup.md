@@ -1,6 +1,6 @@
 # Tic Tac Toe - Project Specifications
 
-## Version: 0.2
+## Version: 0.3
 
 ## Status: Complete
 
@@ -108,6 +108,7 @@ games/tictactoe/
 | 8 | Layout: board shifted up, more breathing room | ✅ Complete |
 | 9 | Sound toggle icon synced with loaded settings | ✅ Complete |
 | 10 | Centralize settings functions on Settings object; effects.placeSymbol returns text object; start.bat delegates to start.py | ✅ Complete |
+| 11 | symbolByCell Map replaces position-based symbol lookup in removeSymbol | ✅ Complete |
 
 ---
 

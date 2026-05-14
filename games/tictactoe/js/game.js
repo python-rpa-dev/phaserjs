@@ -6,6 +6,7 @@ class GameScene extends Phaser.Scene {
         this.gameOver = false;
         this.settingsPanelOpen = false;
         this.moveHistory = [];
+        this.symbolByCell = new Map();
     }
 
     create() {
@@ -42,6 +43,7 @@ class GameScene extends Phaser.Scene {
         this.board[row][col] = 1;
         const pos = this.getCellPosition(row, col);
         Effects.placeSymbol(this, pos.x, pos.y, 'X');
+        this.symbolByCell.set(`${row},${col}`, this.children.list[this.children.list.length - 1]);
         Audio.play('move');
 
         if (Settings.rollingWindow && this.moveHistory.length > Settings.windowSize) {
@@ -154,28 +156,25 @@ class GameScene extends Phaser.Scene {
         this.restartBtnBg.setVisible(false).setAlpha(1);
         this.restartBtnText.setVisible(false).setAlpha(1);
         this.moveHistory = [];
+        this.symbolByCell.clear();
     }
 
     removeSymbol(row, col) {
-        const pos = this.getCellPosition(row, col);
-        const symbols = this.children.list.filter(child =>
-            child instanceof Phaser.GameObjects.Text &&
-            (child.text === 'X' || child.text === 'O')
-        );
-        symbols.forEach(s => {
-            const dx = s.x - pos.x;
-            const dy = s.y - pos.y;
-            if (Math.abs(dx) < 5 && Math.abs(dy) < 5) {
-                this.tweens.add({
-                    targets: s,
-                    alpha: 0,
-                    scaleX: { from: 1, to: 0 },
-                    scaleY: { from: 1, to: 0 },
-                    duration: 200,
-                    ease: 'Power2',
-                    onComplete: () => s.destroy()
-                });
-            }
+        const key = `${row},${col}`;
+        const symbol = this.symbolByCell.get(key);
+        if (!symbol || !symbol.active) {
+            this.symbolByCell.delete(key);
+            return;
+        }
+        this.symbolByCell.delete(key);
+        this.tweens.add({
+            targets: symbol,
+            alpha: 0,
+            scaleX: { from: 1, to: 0 },
+            scaleY: { from: 1, to: 0 },
+            duration: 200,
+            ease: 'Power2',
+            onComplete: () => symbol.destroy()
         });
     }
 
