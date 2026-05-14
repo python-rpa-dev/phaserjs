@@ -112,10 +112,11 @@ games/tictactoe/
 | 12 | Ghost preview (faint X) on cell hover, Settings.loadScore() in game.js | ✅ Complete |
 | 13 | Replay animation for AI moves (slide-in from random offset with spin) | ✅ Complete |
 | 14 | Ghost preview pulse before AI move on hard difficulty | ✅ Complete |
+| 15 | Board flip animation on restart, ghost preview cleanup fix | ✅ Complete |
 
 ---
 
-## Future Enhancements
+## Ideas
 
 - **Two-player mode** — toggle between vs AI and local 2-player
 - **Undo last move** — let the player undo their last move
@@ -129,7 +130,9 @@ games/tictactoe/
 - **Move replay animation** — animate AI moves instead of instant placement
 - **Keyboard shortcuts** — number keys 1-9 for quick play, Enter for restart, S for sound toggle
 - **Logic puzzles** — present pre-built board positions where the player must find the winning move (or surviving move). Each puzzle has a unique solution. Track puzzles solved, show difficulty rating. Start with ~10 curated puzzles.
-- **Confetti color customization** — let players pick their celebration colors
+- **Move timer** — countdown from 10 seconds, if player doesn't move the AI grabs a random cell
+- **Sound themes** — different sound packs (retro 8-bit, modern, zen). Toggle from settings.
+- **Confetti color customization** — let players pick their celebration colors.
 
 ---
 
