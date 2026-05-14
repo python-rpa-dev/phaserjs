@@ -42,8 +42,8 @@ class GameScene extends Phaser.Scene {
         this.moveHistory.push({ r: row, c: col, player: 'X' });
         this.board[row][col] = 1;
         const pos = this.getCellPosition(row, col);
-        Effects.placeSymbol(this, pos.x, pos.y, 'X');
-        this.symbolByCell.set(`${row},${col}`, this.children.list[this.children.list.length - 1]);
+        const symbol = Effects.placeSymbol(this, pos.x, pos.y, 'X');
+        this.symbolByCell.set(`${row},${col}`, symbol);
         Audio.play('move');
 
         if (Settings.rollingWindow && this.moveHistory.length > Settings.windowSize) {
