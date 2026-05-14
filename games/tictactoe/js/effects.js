@@ -1,5 +1,5 @@
 const Effects = {
-    placeSymbol(scene, x, y, symbol) {
+    placeSymbol(scene, x, y, symbol, replay = false) {
         const color = symbol === 'X' ? Settings.colors.xColor : Settings.colors.oColor;
         const hexColor = '#' + color.toString(16).padStart(6, '0');
 
@@ -14,11 +14,33 @@ const Effects = {
         scene.tweens.add({
             targets: text,
             alpha: 1,
-            scaleX: { from: 0, to: 1 },
-            scaleY: { from: 0, to: 1 },
+            scaleX: 1,
+            scaleY: 1,
             duration: Settings.animationDuration,
             ease: 'Back.out'
         });
+
+        if (replay) {
+            const offsetX = Phaser.Math.Between(-80, 80);
+            const offsetY = Phaser.Math.Between(-120, -40);
+            const startRot = Phaser.Math.Between(-3, 3) * Math.PI;
+
+            text.setPosition(x + offsetX, y + offsetY);
+            text.setRotation(startRot);
+            text.setScale(0).setAlpha(0);
+
+            scene.tweens.add({
+                targets: text,
+                x: x,
+                y: y,
+                rotation: 0,
+                scaleX: 1,
+                scaleY: 1,
+                alpha: 1,
+                duration: Settings.animationDuration,
+                ease: 'Back.out'
+            });
+        }
 
         return text;
     },

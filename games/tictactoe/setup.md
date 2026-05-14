@@ -1,6 +1,6 @@
 # Tic Tac Toe - Project Specifications
 
-## Version: 0.4
+## Version: 0.5
 
 ## Status: Complete
 
@@ -110,6 +110,7 @@ games/tictactoe/
 | 10 | Centralize settings functions on Settings object; effects.placeSymbol returns text object; start.bat delegates to start.py | ✅ Complete |
 | 11 | symbolByCell Map replaces position-based symbol lookup in removeSymbol | ✅ Complete |
 | 12 | Ghost preview (faint X) on cell hover, Settings.loadScore() in game.js | ✅ Complete |
+| 13 | Replay animation for AI moves (slide-in from random offset with spin) | ✅ Complete |
 
 ---
 
@@ -124,6 +125,9 @@ games/tictactoe/
 - **Achievements** — e.g., "win 5 times", "win on first move", "perfect game"
 - **Difficulty hint** — show which cells are winning/blocking moves on hard mode
 - **Ghost preview** — show faint X/O on cell hover
+- **Move replay animation** — animate AI moves instead of instant placement
+- **Keyboard shortcuts** — number keys 1-9 for quick play, Enter for restart, S for sound toggle
+- **Logic puzzles** — present pre-built board positions where the player must find the winning move (or surviving move). Each puzzle has a unique solution. Track puzzles solved, show difficulty rating. Start with ~10 curated puzzles.
 - **Confetti color customization** — let players pick their celebration colors
 
 ---

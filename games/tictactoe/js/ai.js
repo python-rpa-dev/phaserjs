@@ -21,7 +21,7 @@ const AI = {
                 scene.moveHistory.push({ r: moveRef.r, c: moveRef.c, player: 'O' });
                 scene.board[moveRef.r][moveRef.c] = -1;
                 const pos = scene.getCellPosition(moveRef.r, moveRef.c);
-                const symbol = Effects.placeSymbol(scene, pos.x, pos.y, 'O');
+                const symbol = Effects.placeSymbol(scene, pos.x, pos.y, 'O', true);
                 scene.symbolByCell.set(`${moveRef.r},${moveRef.c}`, symbol);
 
                 if (Settings.rollingWindow && scene.moveHistory.length > Settings.windowSize) {
