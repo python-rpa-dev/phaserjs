@@ -21,6 +21,16 @@ class GameScene extends Phaser.Scene {
         UI.createRestartButton(this);
         UI.createSettingsButton(this);
         UI.createSettingsPanel(this);
+
+        this.cameras.main.setBackgroundColor(Settings.colors.background);
+
+        // Ensure sound button reflects loaded settings
+        if (this.soundBtnText) {
+            this.soundBtnText.setText(Settings.soundEnabled ? '🔊' : '🔇');
+        }
+        if (this.soundBtnBg) {
+            this.soundBtnBg.setFillStyle(Settings.soundEnabled ? 0x4a4a8a : 0x8b2020);
+        }
     }
 
     makeMove(row, col) {

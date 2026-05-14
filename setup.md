@@ -38,8 +38,20 @@ Each game's `setup.md` should include:
 
 1. (Optional) Clone the repository
 2. Set up the game folder and `setup.md`
-3. Run the development server — serves the game locally with hot-reload for fast iteration
+3. Run the development server — serves the game locally (HTTP is required, `file://` does not work with Phaser)
 4. Open the local URL in a browser to test the game
+
+### Development Server
+
+Use the shared `start.bat` script to launch a game:
+
+```
+shared/start.bat <game>
+```
+
+Available games: tictactoe, space_invaders
+
+The server runs on `http://localhost:8080`.
 
 ## Future Enhancements
 
@@ -47,3 +59,28 @@ Each game's `setup.md` should include:
 - Add CI/CD pipeline
 - Add testing framework
 - Mobile deployment support
+
+## Skills
+
+| Name   | Description                                |
+|--------|--------------------------------------------|
+| commit | Update game specs before committing changes |
+
+## Agents
+
+| Name | Description |
+|------|-------------|
+| e2e-test | Automated browser testing of games (Puppeteer/Playwright) |
+
+### e2e-test
+
+Steps:
+
+1. Open `index.html` in a browser
+2. Click grid cells to make moves
+3. Verify symbols appear correctly
+4. Check win/lose/draw detection
+5. Test settings panel interactions
+6. Verify scoreboard updates
+7. Test sound toggle
+8. Run across different screen sizes

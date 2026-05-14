@@ -70,7 +70,7 @@ All 6 specification areas have been implemented and are working.
 - **Secondary**: Tablet browsers (iPad, Android tablets)
 - **Phaser renderer**: AUTO (WebGL preferred, falls back to Canvas2D)
 - **No server required**: Fully client-side, no backend
-- **No build tools**: Vanilla JS, CDN-hosted Phaser 3.80.1, single HTML file
+- **No build tools**: Vanilla JS, CDN-hosted Phaser 3.85.2, single HTML file
 - **Implemented**: ✅
 
 ## 6. Project Structure
@@ -104,6 +104,7 @@ games/tictactoe/
 | 6 | Sound effects (move, win, lose, hover) | ✅ Complete |
 | 7 | Sound on/off toggle button | ✅ Complete |
 | 8 | Layout: board shifted up, more breathing room | ✅ Complete |
+| 9 | Sound toggle icon synced with loaded settings | ✅ Complete |
 
 ---
 
