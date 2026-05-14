@@ -18,27 +18,58 @@ const AI = {
             const moveRef = { r: move.r, c: move.c };
             scene.time.delayedCall(delay, () => {
                 if (scene.gameOver || scene.board[moveRef.r][moveRef.c] !== 0) return;
-                scene.moveHistory.push({ r: moveRef.r, c: moveRef.c, player: 'O' });
-                scene.board[moveRef.r][moveRef.c] = -1;
-                const pos = scene.getCellPosition(moveRef.r, moveRef.c);
-                const symbol = Effects.placeSymbol(scene, pos.x, pos.y, 'O', true);
-                scene.symbolByCell.set(`${moveRef.r},${moveRef.c}`, symbol);
 
-                if (Settings.rollingWindow && scene.moveHistory.length > Settings.windowSize) {
-                    const oldest = scene.moveHistory.shift();
-                    scene.board[oldest.r][oldest.c] = 0;
-                    scene.removeSymbol(oldest.r, oldest.c);
-                }
+                if (Settings.difficulty === 'hard') {
+                    const ghostPos = scene.getCellPosition(moveRef.r, moveRef.c);
+                    const hexColor = '#' + Settings.colors.oColor.toString(16).padStart(6, '0');
+                    const ghost = scene.add.text(ghostPos.x, ghostPos.y, 'O', {
+                        fontSize: Settings.symbolFontSize + 'px',
+                        fill: hexColor,
+                        fontStyle: 'bold',
+                        stroke: hexColor,
+                        strokeThickness: 6
+                    }).setOrigin(0.5).setAlpha(0.2);
 
-                if (scene.checkWin()) {
-                    scene.handleWin(-1);
-                } else if (scene.board.every(row => row.every(cell => cell !== 0))) {
-                    scene.handleDraw();
+                    scene.tweens.add({
+                        targets: ghost,
+                        alpha: { from: 0.2, to: 0.4 },
+                        duration: 300,
+                        yoyo: true,
+                        repeat: 1,
+                        ease: 'Sine.inOut',
+                        onComplete: () => {
+                            ghost.destroy();
+                            this.executeMove(scene, moveRef);
+                        }
+                    });
                 } else {
-                    scene.currentPlayer = 'X';
-                    scene.statusText.setText("Your turn (X)");
+                    this.executeMove(scene, moveRef);
                 }
             });
+        }
+    },
+
+    executeMove(scene, moveRef) {
+        if (scene.gameOver || scene.board[moveRef.r][moveRef.c] !== 0) return;
+        scene.moveHistory.push({ r: moveRef.r, c: moveRef.c, player: 'O' });
+        scene.board[moveRef.r][moveRef.c] = -1;
+        const pos = scene.getCellPosition(moveRef.r, moveRef.c);
+        const symbol = Effects.placeSymbol(scene, pos.x, pos.y, 'O', true);
+        scene.symbolByCell.set(`${moveRef.r},${moveRef.c}`, symbol);
+
+        if (Settings.rollingWindow && scene.moveHistory.length > Settings.windowSize) {
+            const oldest = scene.moveHistory.shift();
+            scene.board[oldest.r][oldest.c] = 0;
+            scene.removeSymbol(oldest.r, oldest.c);
+        }
+
+        if (scene.checkWin()) {
+            scene.handleWin(-1);
+        } else if (scene.board.every(row => row.every(cell => cell !== 0))) {
+            scene.handleDraw();
+        } else {
+            scene.currentPlayer = 'X';
+            scene.statusText.setText("Your turn (X)");
         }
     },
 
