@@ -1,7 +1,7 @@
 # Space Invaders Clone - Specification
 
 ## Overview
-A Space Invaders clone built with Phaser 3 (v3.80.1) using procedural textures and Web Audio API sound effects. No external assets required.
+A Space Invaders clone built with Phaser 3 (v3.85.2) using procedural textures and Web Audio API sound effects. No external assets required.
 
 ## Files
 - `index.html` - Entry point with Phaser 3 CDN
