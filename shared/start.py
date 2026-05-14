@@ -14,23 +14,29 @@ class GameHandler(SimpleHTTPRequestHandler):
 
     base_dir = None
     clients = set()
+    directory = None
 
     def do_GET(self):
-        if self.path == "/switch":
-            return self._handle_switch()
-        if self.path == "/reload":
-            return self._handle_reload()
-        if self.path == "/api/status":
-            return self._handle_status()
-        if self.path == "/api/watch":
-            return self._handle_watch()
+        if self.path.startswith("/switch") or self.path.startswith("/reload") or self.path.startswith("/api/"):
+            handler_map = {
+                "/switch": self._handle_switch,
+                "/reload": self._handle_reload,
+                "/api/status": self._handle_status,
+                "/api/watch": self._handle_watch,
+            }
+            for prefix, handler in handler_map.items():
+                if self.path.startswith(prefix):
+                    handler()
+                    return
         return super().do_GET()
 
     def do_POST(self):
-        if self.path == "/switch":
-            return self._handle_switch()
-        if self.path == "/reload":
-            return self._handle_reload()
+        if self.path.startswith("/switch") or self.path.startswith("/reload"):
+            if self.path.startswith("/switch"):
+                self._handle_switch()
+            else:
+                self._handle_reload()
+            return
         return super().do_POST()
 
     def _handle_switch(self):
