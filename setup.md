@@ -46,12 +46,43 @@ Each game's `setup.md` should include:
 Use the shared `start.bat` script to launch a game:
 
 ```
-shared/start.bat <game>
+shared\start.bat <game> [port]
 ```
 
-Available games: tictactoe, space_invaders
+- `game` — name of the game folder under `games/`
+- `port` — optional, defaults to `8080`
 
-The server runs on `http://localhost:8080`.
+Examples:
+
+```
+shared\start.bat tictactoe
+shared\start.bat gravity_lab 8081
+```
+
+The server runs on `http://localhost:<port>`.
+
+### Error Checking
+
+Use `check-game.js` to check a game for console errors and warnings:
+
+```
+node check-game.js <game> [port]
+```
+
+- `game` — name of the game folder under `games/`
+- `port` — optional, defaults to `8080` (must match the server port)
+
+Example:
+
+```
+node check-game.js tictactoe
+node check-game.js gravity_lab 8081
+```
+
+Exit codes:
+- `0` — no errors found
+- `1` — errors/warnings found (listed in output)
+- `2` — usage error (missing game name or game not found)
 
 ## Future Enhancements
 
@@ -65,12 +96,14 @@ The server runs on `http://localhost:8080`.
 | Name   | Description                                |
 |--------|--------------------------------------------|
 | commit | Update game specs before committing changes |
+| check-game | Automated error checking of games (Puppeteer) |
 
 ## Agents
 
 | Name | Description |
 |------|-------------|
 | e2e-test | Automated browser testing of games (Puppeteer/Playwright) |
+| check-game | Check a game for console errors and warnings |
 
 ### e2e-test
 
