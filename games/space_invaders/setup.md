@@ -19,8 +19,6 @@ Then open `http://localhost:8080`.
 
 **Why HTTP is required:** Phaser 3 renders the game in an internal iframe. The `file://` protocol blocks cross-origin iframe operations, causing physics, collision, and scene management to fail silently.
 
-**Why HTTP is required:** Phaser 3 renders the game in an internal iframe. The `file://` protocol blocks cross-origin iframe operations, causing physics, collision, and scene management to fail silently.
-
 ## Game Features
 
 ### Player
@@ -112,3 +110,4 @@ All sounds generated programmatically — no external audio files:
 - Barriers are plain sprites tracked in arrays, not physics bodies
 - Scene restart goes through BootScene to ensure clean state
 - Audio context stored globally (`window._siAudioContext`) to survive scene transitions
+- 2-second invulnerability after player hit (alien bullets pass through)

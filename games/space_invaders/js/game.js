@@ -146,6 +146,8 @@ class GameScene extends Phaser.Scene {
         this.ufoInterval = 15;
         this._lastAlienFireTime = 0;
         this._alienFireCooldown = 0.5;
+        this.playerInvulnerable = false;
+        this.playerInvulnerableTime = 0;
 
         this.cameras.main.setBackgroundColor('#000000');
         this.createStars();
@@ -194,7 +196,6 @@ class GameScene extends Phaser.Scene {
 
                 const alien = this.aliens.create(100 + col * 50, 60 + row * 45, alienType);
                 alien.setDepth(5);
-                alien.setTint([0xff0000, 0xff0000, 0x0000ff, 0x0000ff, 0x00ffff][row]);
                 alien.alienType = row;
                 alien.alive = true;
                 alien.setScale(1.5);
@@ -336,6 +337,15 @@ class GameScene extends Phaser.Scene {
 
         const scaledDelta = delta / 1000;
 
+        // Invulnerability timer
+        if (this.playerInvulnerable && this.playerInvulnerableTime) {
+            this.playerInvulnerableTime -= scaledDelta * 1000;
+            if (this.playerInvulnerableTime <= 0) {
+                this.playerInvulnerable = false;
+                this.playerInvulnerableTime = 0;
+            }
+        }
+
         // Player movement
         if (this.cursors.left.isDown) this.player.setVelocityX(-this.playerSpeed);
         else if (this.cursors.right.isDown) this.player.setVelocityX(this.playerSpeed);
@@ -432,30 +442,40 @@ class GameScene extends Phaser.Scene {
             const pRect = this.player.getBounds();
             if (this.rectsOverlap(abRect.x, abRect.y, abRect.width, abRect.height,
                                   pRect.x, pRect.y, pRect.width, pRect.height)) {
-                ab.destroy();
-                ab.markedForDestroy = true;
-                this.lives--;
-                this.sounds.play('playerDeath', 0.7);
-                this.player.alpha = 0.5;
-                this.time.delayedCall(1000, () => {
-                    if (this.player && this.player.active) this.player.alpha = 1;
-                });
-                if (this.lives <= 0) {
-                    this.gameOver = true;
-                    this.messageText.setText('GAME OVER!\nFINAL SCORE: ' + this.score);
-                    this.messageText.setColor('#ff0000');
-                    this.messageText.setVisible(true);
-                    this.subText.setText('Press R or click to play again');
-                    this.subText.setVisible(true);
-                    this.hideRestartButton();
-                    this.showRestartButton();
-                } else {
+                if (!this.playerInvulnerable) {
+                    ab.destroy();
+                    ab.markedForDestroy = true;
+                    this.lives--;
+                    this.sounds.play('playerDeath', 0.7);
+                    this.playerInvulnerable = true;
+                    this.playerInvulnerableTime = 2000;
+                    this.player.alpha = 0.5;
                     this.time.delayedCall(1000, () => {
-                        if (this.player && this.player.active) {
-                            this.player.x = 400;
-                            this.player.y = 580;
-                        }
+                        if (this.player && this.player.active) this.player.alpha = 1;
                     });
+                    this.time.delayedCall(2000, () => {
+                        this.playerInvulnerable = false;
+                    });
+                    if (this.lives <= 0) {
+                        this.gameOver = true;
+                        this.messageText.setText('GAME OVER!\nFINAL SCORE: ' + this.score);
+                        this.messageText.setColor('#ff0000');
+                        this.messageText.setVisible(true);
+                        this.subText.setText('Press R or click to play again');
+                        this.subText.setVisible(true);
+                        this.hideRestartButton();
+                        this.showRestartButton();
+                    } else {
+                        this.time.delayedCall(1000, () => {
+                            if (this.player && this.player.active) {
+                                this.player.x = 400;
+                                this.player.y = 580;
+                            }
+                        });
+                    }
+                } else {
+                    ab.destroy();
+                    ab.markedForDestroy = true;
                 }
                 break;
             }
@@ -625,7 +645,7 @@ class GameScene extends Phaser.Scene {
                     this.ufo.alive = false;
                     this.score += this.ufo.points;
                     this.createExplosion(this.ufo.x, this.ufo.y);
-                    this.destroyLater(this.ufo);
+                    this.ufo.destroy();
                     this.ufo = null;
                     this.ufoActive = false;
                     this.sounds.play('alienDeath', 0.5);
