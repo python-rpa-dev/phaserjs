@@ -54,3 +54,24 @@ When verifying a game:
 3. Verify game logic (win/lose conditions, state changes)
 4. Test settings and toggles
 5. Check across different screen sizes
+
+## E2E Testing
+
+Use `node .opencode/agents/e2e-test.js <game> [port]` to run automated browser tests.
+
+Each game can define its own test steps in `games/<game>/e2e-test.md` using this format:
+
+```
+button <label>   — click button by visible text
+scene <name>     — verify the game is in a specific scene
+wait <ms>        — wait N milliseconds
+element <sel>    — verify a DOM element exists
+score <value>    — verify score display contains a value
+screenshot       — take a screenshot
+reload           — reload the page
+```
+
+Screenshots are saved to `e2e-screenshots/<game>/`. Add this to `.gitignore` to avoid committing them.
+
+Exit code 0 = all pass, 1 = any failure.
+

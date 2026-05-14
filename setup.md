@@ -180,13 +180,20 @@ Exit codes:
 
 ### e2e-test
 
-Steps:
+Use `node .opencode/agents/e2e-test.js <game> [port]` to run automated browser tests.
 
-1. Open `index.html` in a browser
-2. Click grid cells to make moves
-3. Verify symbols appear correctly
-4. Check win/lose/draw detection
-5. Test settings panel interactions
-6. Verify scoreboard updates
-7. Test sound toggle
-8. Run across different screen sizes
+Each game can define its own test steps in `games/<game>/e2e-test.md`:
+
+```
+button <label>   — click button by visible text
+scene <name>     — verify the game is in a specific scene
+wait <ms>        — wait N milliseconds
+element <sel>    — verify a DOM element exists
+score <value>    — verify score display contains a value
+screenshot       — take a screenshot
+reload           — reload the page
+```
+
+Screenshots are saved to `e2e-screenshots/<game>/`.
+
+Exit code 0 = all pass, 1 = any failure.
