@@ -21,6 +21,22 @@ const UI = {
                     if (!cell.getData('hovered') && scene.board[row][col] === 0 && !scene.gameOver && scene.currentPlayer === 'X') {
                         cell.setFillStyle(Settings.colors.cellHover);
                         cell.setData('hovered', true);
+                        if (!scene.ghostPreview) {
+                            scene.ghostPreview = [];
+                        }
+                        if (!scene.ghostPreview[row]) {
+                            scene.ghostPreview[row] = [];
+                        }
+                        if (!scene.ghostPreview[row][col]) {
+                            const hexColor = '#' + Settings.colors.xColor.toString(16).padStart(6, '0');
+                            scene.ghostPreview[row][col] = scene.add.text(x, y, 'X', {
+                                fontSize: Settings.symbolFontSize + 'px',
+                                fill: hexColor,
+                                fontStyle: 'bold',
+                                stroke: hexColor,
+                                strokeThickness: 6
+                            }).setOrigin(0.5).setAlpha(0.15);
+                        }
                         Audio.init();
                         Audio.play('hover');
                     }
@@ -30,6 +46,10 @@ const UI = {
                     if (cell.getData('hovered') && scene.board[row][col] === 0) {
                         cell.setFillStyle(0x16213e);
                         cell.setData('hovered', false);
+                        if (scene.ghostPreview && scene.ghostPreview[row] && scene.ghostPreview[row][col]) {
+                            scene.ghostPreview[row][col].destroy();
+                            scene.ghostPreview[row][col] = null;
+                        }
                     }
                 });
 

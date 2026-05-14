@@ -1,6 +1,6 @@
 # Tic Tac Toe - Project Specifications
 
-## Version: 0.3
+## Version: 0.4
 
 ## Status: Complete
 
@@ -109,6 +109,7 @@ games/tictactoe/
 | 9 | Sound toggle icon synced with loaded settings | ✅ Complete |
 | 10 | Centralize settings functions on Settings object; effects.placeSymbol returns text object; start.bat delegates to start.py | ✅ Complete |
 | 11 | symbolByCell Map replaces position-based symbol lookup in removeSymbol | ✅ Complete |
+| 12 | Ghost preview (faint X) on cell hover, Settings.loadScore() in game.js | ✅ Complete |
 
 ---
 
@@ -122,6 +123,7 @@ games/tictactoe/
 - **Animated board transitions** — fade/slide between games
 - **Achievements** — e.g., "win 5 times", "win on first move", "perfect game"
 - **Difficulty hint** — show which cells are winning/blocking moves on hard mode
+- **Ghost preview** — show faint X/O on cell hover
 - **Confetti color customization** — let players pick their celebration colors
 
 ---

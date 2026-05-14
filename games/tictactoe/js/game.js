@@ -157,6 +157,10 @@ class GameScene extends Phaser.Scene {
         this.restartBtnText.setVisible(false).setAlpha(1);
         this.moveHistory = [];
         this.symbolByCell.clear();
+        if (this.ghostPreview) {
+            this.ghostPreview.forEach(row => row.forEach(cell => { if (cell) cell.destroy(); }));
+            this.ghostPreview = null;
+        }
     }
 
     removeSymbol(row, col) {
