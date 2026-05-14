@@ -83,6 +83,7 @@ Available endpoints:
 | Endpoint | Description |
 |----------|-------------|
 | `GET /switch?game=<name>` | Switch served game directory |
+| `POST /switch?game=<name>` | Switch served game directory (POST) |
 | `GET /reload` | Send reload signal to connected clients |
 | `GET /api/status` | Show current server status (JSON) |
 | `GET /api/watch` | SSE connection for reload events |
