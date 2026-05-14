@@ -149,6 +149,7 @@ class GameScene extends Phaser.Scene {
         this._alienFireCooldown = 0.5;
         this.playerInvulnerable = false;
         this.playerInvulnerableTime = 0;
+        this.alienAnimationFrame = false;
 
         this.cameras.main.setBackgroundColor('#000000');
         this.createStars();
@@ -585,6 +586,10 @@ class GameScene extends Phaser.Scene {
                 aliveAliens.forEach(a => { a.x += currentSpeed * this.alienDirection * 60 * s; });
             }
             this.sounds.play('step', 0.3);
+            aliveAliens.forEach(a => {
+                a.flipX = this.alienAnimationFrame;
+            });
+            this.alienAnimationFrame = !this.alienAnimationFrame;
         }
     }
 
