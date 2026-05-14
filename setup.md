@@ -147,7 +147,17 @@ Exit codes:
 - [x] `@types/node` included for Node.js globals
 - [x] Root `setup.md` updated to document LSP configuration
 
-## Future Enhancements
+### Future Enhancements
+
+#### Server
+
+- **Hot reload via file watching** — auto-trigger browser reload when game files change
+- **CORS headers** — enable cross-origin requests for `check-game.js`
+- **`directory` attribute fix** — properly set for subpath file serving
+- **Game launcher page** — UI to browse and switch between games
+- **HTTPS support** — for tests that require secure context (e.g. Web Audio autoplay)
+
+#### Project
 
 - Specify and configure build tool (Vite, Webpack, etc.)
 - Add CI/CD pipeline
