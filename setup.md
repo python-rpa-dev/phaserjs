@@ -14,6 +14,9 @@
 ```
 phaserjs/
 ├── .opencode/
+├── framework/
+│   └── phaser-3.85.2/
+│       └── types/
 ├── games/
 │   └── <game>/
 │       ├── setup.md
@@ -22,6 +25,10 @@ phaserjs/
 │   ├── assets/
 │   ├── scripts/
 │   └── ...
+├── types/
+│   └── phaser.d.ts
+├── tsconfig.json
+├── check-game.js
 └── setup.md
 ```
 
@@ -83,6 +90,23 @@ Exit codes:
 - `0` — no errors found
 - `1` — errors/warnings found (listed in output)
 - `2` — usage error (missing game name or game not found)
+
+## Tooling
+
+- TypeScript language server installed for JS autocomplete and type checking
+- Phaser 3.85.2 types available at `framework/phaser-3.85.2/types/phaser.d.ts`
+- VS Code uses the TypeScript language server automatically for `.js` files
+- `tsconfig.json` configured with `allowJs: true`, Phaser types, and `@types/node`
+- All game files under `games/` and `shared/` are included in the TypeScript project
+- `types/phaser.d.ts` provides module reference to local Phaser types
+
+### TypeScript LSP Status
+
+- [x] `tsconfig.json` created with `allowJs: true`, `checkJs: false`, Phaser 3.85.2 types
+- [x] `types/phaser.d.ts` module reference set up for local Phaser type discovery
+- [x] All game files (`games/**/*.js`, `shared/**/*.js`) included in the TypeScript project
+- [x] `@types/node` included for Node.js globals
+- [x] Root `setup.md` updated to document LSP configuration
 
 ## Future Enhancements
 

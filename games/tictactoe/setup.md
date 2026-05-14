@@ -1,5 +1,7 @@
 # Tic Tac Toe - Project Specifications
 
+## Version: 0.1
+
 ## Status: Complete
 
 All 6 specification areas have been implemented and are working.

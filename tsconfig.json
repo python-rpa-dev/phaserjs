@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "module": "ES2020",
+    "moduleResolution": "bundler",
+    "strict": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "allowJs": true,
+    "checkJs": false,
+    "allowSyntheticDefaultImports": true,
+    "typeRoots": ["./node_modules/@types", "./framework/phaser-3.85.2/types"],
+    "types": ["node"]
+  },
+  "include": [
+    "games/**/*.js",
+    "shared/**/*.js",
+    "check-game.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "framework",
+    "doc"
+  ]
+}
