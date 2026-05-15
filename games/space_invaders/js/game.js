@@ -254,6 +254,7 @@ class GameScene extends Phaser.Scene {
         this.alienStepInterval = 0.5;
         this.alienDirection = 1;
         this.alienDropDistance = 8;
+        this.alienStepSize = 8;
         this.ufo = null;
         this.ufoActive = false;
         this.ufoTimer = 0;
@@ -418,11 +419,14 @@ class GameScene extends Phaser.Scene {
     }
 
     startWave() {
-        this.aliens.getChildren().forEach(alien => {
-            alien.setVisible(true);
-            alien.alive = true;
-            alien.body.enable = true;
+        // Clear existing aliens and barriers, then recreate them
+        this.aliens.clear(true, true);
+        this.barriers.forEach(barrier => {
+            if (barrier && barrier.active) barrier.destroy();
         });
+        this.barriers = [];
+        this.createAlienGrid();
+        this.createBarriers();
         this.alienDirection = 1;
         this.alienSpeed = 40 + (this.level - 1) * 10;
         this.alienStepInterval = Math.max(0.15, 0.8 - (this.level - 1) * 0.1);
@@ -665,10 +669,16 @@ class GameScene extends Phaser.Scene {
             this.messageText.setText('LEVEL ' + (this.level - 1) + ' COMPLETE!\nSCORE: ' + this.score);
             this.messageText.setColor('#00ff00');
             this.messageText.setVisible(true);
-            this.subText.setText('Press R or click to play next level');
+            this.subText.setText('Starting next level...');
             this.subText.setVisible(true);
             this.hideRestartButton();
-            this.showRestartButton();
+            this.time.delayedCall(3000, () => {
+                this.gameOver = false;
+                this.messageText.setVisible(false);
+                this.subText.setVisible(false);
+                this.startWave();
+            });
+            return;
         }
 
         this.scoreText.setText('SCORE: ' + this.score + '\nHIGH: ' + this.highScore);
@@ -680,29 +690,36 @@ class GameScene extends Phaser.Scene {
         const aliveCount = this.aliens.getChildren().filter(a => a.alive && a.active).length;
         if (aliveCount === 0) return;
         const speedMultiplier = 1 + (55 - aliveCount) / 55 * 2;
-        this.alienStepTimer += s;
         const stepInterval = this.alienStepInterval / (speedMultiplier * (1 + (this.level - 1) * 0.15));
+        this.alienStepTimer += s;
         if (this.alienStepTimer >= stepInterval) {
             this.alienStepTimer = 0;
             const aliveAliens = this.aliens.getChildren().filter(a => a.alive && a.active);
             let shouldDrop = false;
             for (const alien of aliveAliens) {
-                if ((this.alienDirection === 1 && alien.x >= 760) || (this.alienDirection === -1 && alien.x <= 40)) {
+                if ((this.alienDirection === 1 && alien.x + this.alienStepSize * this.alienDirection > 760) ||
+                    (this.alienDirection === -1 && alien.x + this.alienStepSize * this.alienDirection < 40)) {
                     shouldDrop = true; break;
                 }
             }
             if (shouldDrop) {
                 this.alienDirection *= -1;
                 aliveAliens.forEach(a => { a.y += this.alienDropDistance; });
+                this.sounds.play('step', 0.3);
+                aliveAliens.forEach(a => {
+                    a.flipX = this.alienAnimationFrame;
+                });
+                this.alienAnimationFrame = !this.alienAnimationFrame;
             } else {
-                const currentSpeed = this.alienSpeed * speedMultiplier;
-                aliveAliens.forEach(a => { a.x += currentSpeed * this.alienDirection * 60 * s; });
+                const stepSize = this.alienStepSize * this.alienDirection;
+                aliveAliens.forEach(a => { a.x += stepSize; });
+                // Toggle animation on every horizontal step
+                this.alienAnimationFrame = !this.alienAnimationFrame;
+                aliveAliens.forEach(a => {
+                    a.flipX = this.alienAnimationFrame;
+                });
+                this.sounds.play('step', 0.3);
             }
-            this.sounds.play('step', 0.3);
-            aliveAliens.forEach(a => {
-                a.flipX = this.alienAnimationFrame;
-            });
-            this.alienAnimationFrame = !this.alienAnimationFrame;
         }
     }
 
@@ -764,6 +781,7 @@ class GameScene extends Phaser.Scene {
                 const pbRect = pb.getBounds();
                 if (this.rectsOverlap(pbRect.x, pbRect.y, pbRect.width, pbRect.height,
                                       ufoRect.x, ufoRect.y, ufoRect.width, ufoRect.height)) {
+                    pb.destroy();
                     pb.markedForDestroy = true;
                     this.ufo.alive = false;
                     this.score += this.ufo.points;

@@ -33,7 +33,10 @@ Then open `http://localhost:8080`.
   - Row 0 (red squid): 30 points
   - Rows 1-2 (blue crab): 20 points
   - Rows 3-4 (cyan octopus): 10 points
-- Grid movement: moves horizontally, drops on edge hit
+- Grid movement: moves horizontally in small discrete steps (8px), drops on edge hit
+- Animation: flipX toggles on every step for walking animation
+- Level completion: auto-advances to next level after 3 seconds
+- Barriers: fully recreated each level (destroyed shields return)
 - Speeds up as fewer aliens remain
 - Fire bursts: 1-5 aliens fire per cooldown cycle (scales with remaining count)
 - Alien bullets are red to distinguish from player bullets
@@ -102,7 +105,7 @@ All sounds generated programmatically — no external audio files:
 - Immediate bullet/barrier destruction on hit (no delayed cleanup)
 - Per-alien fire cooldown (0.5s global cooldown between bursts)
 - Alien walking animation via flipX (alternates on each step)
-- Responsive scaling (FIT mode, centered)
+- Small discrete horizontal steps (8px) for subtle retro feel while maintaining the characteristic step movement
 - 800x600 game resolution
 - 100 static star background particles
 
