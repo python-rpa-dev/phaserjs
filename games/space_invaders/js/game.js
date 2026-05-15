@@ -665,14 +665,33 @@ class GameScene extends Phaser.Scene {
             this.messageText.setText('LEVEL ' + (this.level - 1) + ' COMPLETE!\nSCORE: ' + this.score);
             this.messageText.setColor('#00ff00');
             this.messageText.setVisible(true);
-            this.subText.setText('Starting next level...');
-            this.subText.setVisible(true);
+            this.subText.setVisible(false);
             this.hideRestartButton();
-            this.time.delayedCall(3000, () => {
-                this.gameOver = false;
-                this.messageText.setVisible(false);
-                this.subText.setVisible(false);
-                this.startWave();
+
+            // Countdown display
+            this.countdownText = this.add.text(400, 300, '3', {
+                fontSize: '120px', fontFamily: 'VT323, Courier New, monospace', fill: '#00ff00',
+            }).setDepth(300).setOrigin(0.5).setVisible(true);
+
+            let count = 3;
+            this.countdownTimer = this.time.addEvent({
+                delay: 1000,
+                callback: () => {
+                    count--;
+                    if (count > 0) {
+                        this.countdownText.setText(String(count));
+                    } else {
+                        this.countdownText.setVisible(false);
+                        this.countdownText.destroy();
+                        this.countdownText = null;
+                        this.countdownTimer = null;
+                        this.gameOver = false;
+                        this.messageText.setVisible(false);
+                        this.subText.setVisible(false);
+                        this.startWave();
+                    }
+                },
+                repeat: 2,
             });
             return;
         }
