@@ -704,7 +704,7 @@ class GameScene extends Phaser.Scene {
     updateAliens(s) {
         const aliveCount = this.aliens.getChildren().filter(a => a.alive && a.active).length;
         if (aliveCount === 0) return;
-        const speedMultiplier = Math.min(1 + (55 - aliveCount) / 55 * 2, 4);
+        const speedMultiplier = Math.min(1 + (55 - aliveCount) / 55 * 8, 12);
         const stepInterval = this.alienStepInterval / (speedMultiplier * (1 + (this.level - 1) * 0.15));
         this.alienStepTimer += s;
         if (this.alienStepTimer >= stepInterval) {
