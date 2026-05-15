@@ -38,7 +38,7 @@ Then open `http://localhost:8080`.
 - Animation: flipX toggles on every step for walking animation
 - Level completion: auto-advances to next level after 3-second countdown (3, 2, 1, big green digits)
 - Barriers: fully recreated each level (destroyed shields return)
-- Speeds up as fewer aliens remain
+- Speeds up as fewer aliens remain (capped at 4x base speed)
 - Fire bursts: 1-5 aliens fire per cooldown cycle (scales with remaining count, capped at 1/3 of alive aliens)
 - Alien bullets are red to distinguish from player bullets
 - Global 0.5s cooldown between alien fire bursts
