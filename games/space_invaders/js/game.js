@@ -727,7 +727,7 @@ class GameScene extends Phaser.Scene {
         if (time - this._lastAlienFireTime < this._alienFireCooldown * 1000) return;
 
         // Only some aliens fire each cooldown cycle
-        const fireCount = Math.min(1 + Math.floor((55 - aliveAliens.length) / 10), aliveAliens.length);
+        const fireCount = Math.min(Math.max(1, 1 + Math.floor((55 - aliveAliens.length) / 15)), Math.max(1, Math.floor(aliveAliens.length / 3)));
         const shuffled = [...aliveAliens].sort(() => Math.random() - 0.5);
 
         for (let i = 0; i < fireCount; i++) {
