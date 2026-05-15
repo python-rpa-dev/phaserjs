@@ -669,7 +669,7 @@ class GameScene extends Phaser.Scene {
             this.hideRestartButton();
 
             // Countdown display
-            this.countdownText = this.add.text(400, 300, '3', {
+            this.countdownText = this.add.text(400, 420, '3', {
                 fontSize: '120px', fontFamily: 'VT323, Courier New, monospace', fill: '#00ff00',
             }).setDepth(300).setOrigin(0.5).setVisible(true);
 
