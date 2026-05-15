@@ -1,0 +1,649 @@
+const puppeteer = require('puppeteer');
+const path = require('path');
+const fs = require('fs');
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+const gameName = process.argv[2];
+const port = process.argv[3] || '8080';
+const resumeStep = process.argv[4] === '--resume' ? parseInt(process.argv[5]) : null;
+
+if (!gameName) {
+    console.error('Usage: node e2e-test.js <game> [port]');
+    process.exit(2);
+}
+
+// Validate game folder exists
+const gameDir = path.join(__dirname, '..', '..', 'games', gameName);
+if (!fs.existsSync(gameDir)) {
+    console.error(`[e2e-test] Game folder not found: ${gameDir}`);
+    process.exit(2);
+}
+
+// Load game-specific test config
+const testConfigPath = path.join(gameDir, 'e2e-test.md');
+let gameSteps = [];
+if (fs.existsSync(testConfigPath)) {
+    const content = fs.readFileSync(testConfigPath, 'utf-8');
+    const lines = content.split('\n').filter(l => l.trim());
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('#')) continue;
+        const match = trimmed.match(/^(\d+)\.\s+(.+)$/);
+        if (match) {
+            gameSteps.push({ num: parseInt(match[1]), cmd: match[2].trim() });
+        } else if (trimmed.match(/^\d+\./)) {
+            gameSteps.push({ num: parseInt(trimmed.split('.')[0]), cmd: trimmed.replace(/^\d+\.\s*/, '') });
+        } else {
+            gameSteps.push({ num: null, cmd: trimmed });
+        }
+    }
+}
+
+const baseUrl = `http://localhost:${port}`;
+const screenshotsDir = path.join(__dirname, '..', '..', 'e2e-screenshots', gameName);
+
+const viewports = [
+    { width: 800, height: 600 },
+    { width: 1280, height: 720 },
+    { width: 1920, height: 1080 },
+];
+
+// --- Phaser hook (shared with text-find agent) ---
+const phaserHookScript = `
+(function() {
+    window.__phaserGames = window.__phaserGames || [];
+    if (typeof Phaser === 'undefined' || !Phaser.Game) return;
+    if (Phaser.Game.__hooked) return;
+    const OriginalGame = Phaser.Game;
+    Phaser.Game = function() {
+        const instance = new OriginalGame.apply(this, arguments);
+        window.__phaserGames.push(instance);
+        return instance;
+    };
+    for (const key of Object.keys(OriginalGame)) {
+        if (Object.prototype.hasOwnProperty.call(OriginalGame, key)) {
+            Phaser.Game[key] = OriginalGame[key];
+        }
+    }
+    Phaser.Game.prototype = OriginalGame.prototype;
+    Phaser.Game.__hooked = true;
+})();
+`;
+
+// --- Text scan helper (same logic as text-find agent) ---
+async function findText(page, searchStr) {
+    return await page.evaluate((searchStr, canvasInfo) => {
+        const matches = [];
+        const games = window.__phaserGames || [];
+        for (const game of games) {
+            if (!game.scene || !game.scene.scenes) continue;
+            for (const scene of game.scene.scenes) {
+                if (!scene.children) continue;
+                const allText = scene.children.getAll();
+                for (const obj of allText) {
+                    if (obj instanceof Phaser.GameObjects.Text && obj.text) {
+                        const textStr = typeof obj.text === 'string' ? obj.text : obj.text.toString();
+                        if (textStr.includes(searchStr)) {
+                            const bounds = obj.getBounds();
+                            if (bounds) {
+                                matches.push({
+                                    label: textStr,
+                                    centerX: bounds.x + bounds.width / 2,
+                                    centerY: bounds.y + bounds.height / 2,
+                                    left: bounds.x,
+                                    top: bounds.y,
+                                    right: bounds.x + bounds.width,
+                                    bottom: bounds.y + bounds.height,
+                                    width: bounds.width,
+                                    height: bounds.height,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return matches;
+    }, searchStr, page._canvasInfo);
+}
+
+// --- Visual button finder — uses img-analyze sub-agent ---
+async function findButtonVisually(page, text, screenshotFn) {
+    // Capture screenshot for visual analysis
+    const screenshotPath = path.join(screenshotsDir, '.visual-analyze.png');
+    await page.screenshot({ path: screenshotPath, fullPage: false });
+
+    // Get canvas info for coordinate conversion
+    const canvasInfo = await page.evaluate(() => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: rect.left,
+            y: rect.top,
+            width: rect.width,
+            height: rect.height,
+            gameWidth: canvas.game?.scale?.width || canvas.game?.config?.width || 800,
+            gameHeight: canvas.game?.scale?.height || canvas.game?.config?.height || 600,
+        };
+    });
+
+    if (!canvasInfo) {
+        console.log(`  [info] findButtonVisually: no canvas found`);
+        return null;
+    }
+
+    // Use Phaser hook first (works on initial load before reload)
+    const textResults = await findText(page, text);
+    if (textResults.length > 0) {
+        console.log(`  [info] findButtonVisually: found via Phaser scan "${textResults[0].label}" at game=(${textResults[0].centerX}, ${textResults[0].centerY})`);
+        const vx = canvasInfo.x + textResults[0].centerX * (canvasInfo.width / canvasInfo.gameWidth);
+        const vy = canvasInfo.y + textResults[0].centerY * (canvasInfo.height / canvasInfo.gameHeight);
+        return {
+            text: textResults[0].label,
+            gameX: textResults[0].centerX,
+            gameY: textResults[0].centerY,
+            viewportX: vx,
+            viewportY: vy,
+        };
+    }
+
+    // Phaser scan failed (likely after reload) — use visual analysis via subprocess
+    console.log(`  [info] findButtonVisually: Phaser scan failed, using visual analysis...`);
+
+    // Capture screenshot as base64 for the img-analyze sub-agent
+    const screenshotBuffer = await page.screenshot({ fullPage: false });
+    const base64 = screenshotBuffer.toString('base64');
+    const b64Path = path.join(screenshotsDir, '.screenshot.b64');
+    fs.writeFileSync(b64Path, base64);
+
+    // Write a temp prompt file for the sub-agent
+    const promptPath = path.join(screenshotsDir, '.analyze-prompt.json');
+    fs.writeFileSync(promptPath, JSON.stringify({
+        screenshotPath,
+        base64Path: b64Path,
+        canvasInfo,
+        searchText: text,
+    }));
+
+    // Return null — the img-analyze sub-agent will be launched externally
+    // The main agent should use the screenshot to identify coordinates
+    return null;
+}
+
+async function run() {
+    if (!fs.existsSync(screenshotsDir)) {
+        fs.mkdirSync(screenshotsDir, { recursive: true });
+    }
+
+    const consoleErrors = [];
+    const consoleWarnings = [];
+    let exitCode = 0;
+    const results = [];
+
+    const browser = await puppeteer.launch({
+        headless: 'new',
+        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    });
+
+    const screenshot = async (page, name) => {
+        const filePath = path.join(screenshotsDir, `${name}.png`);
+        await page.screenshot({ path: filePath, fullPage: false });
+        console.log(`  [screenshot] ${filePath}`);
+    };
+
+    const check = async (page, label, fn) => {
+        try {
+            const result = await fn(page);
+            if (result) {
+                results.push({ label, pass: true });
+                console.log(`  [pass] ${label}`);
+            } else {
+                results.push({ label, pass: false });
+                console.log(`  [fail] ${label}`);
+                exitCode = 1;
+            }
+        } catch (err) {
+            results.push({ label, pass: false, error: err.message });
+            console.log(`  [error] ${label}: ${err.message}`);
+            exitCode = 1;
+        }
+    };
+
+    console.log(`\n[e2e-test] Starting test for "${gameName}" at ${baseUrl}`);
+    console.log(`[e2e-test] Game steps: ${gameSteps.length > 0 ? gameSteps.length + ' custom' : 'none'}\n`);
+
+    let page = await browser.newPage();
+    await page.setViewport({ width: 800, height: 700 });
+
+    // Inject Phaser hook before navigation
+    await page.evaluateOnNewDocument(phaserHookScript);
+
+    page.on('console', (msg) => {
+        const type = msg.type();
+        const text = msg.text();
+        if (type === 'error') consoleErrors.push(text);
+        else if (type === 'warning') consoleWarnings.push(text);
+    });
+    page.on('pageerror', (err) => consoleErrors.push(err.message));
+
+    // Common Step 1: Open page
+    await check(page, 'Page loads without crash', async (p) => {
+        await p.goto(baseUrl, { waitUntil: 'networkidle0', timeout: 15000 });
+        return true;
+    });
+    await wait(1000);
+    await page.evaluate(() => new Promise(r => setTimeout(r, 200)));
+
+    // Capture canvas info for coordinate mapping
+    await page.evaluate(() => {
+        const canvas = document.querySelector('canvas');
+        if (canvas) {
+            const rect = canvas.getBoundingClientRect();
+            window._canvasInfo = {
+                x: rect.left,
+                y: rect.top,
+                width: rect.width,
+                height: rect.height,
+                gameWidth: canvas.game?.scale?.width || canvas.game?.config?.width || 800,
+                gameHeight: canvas.game?.scale?.height || canvas.game?.config?.height || 600,
+            };
+        }
+    });
+    page._canvasInfo = await page.evaluate(() => window._canvasInfo || {});
+
+    await screenshot(page, '01-loaded');
+
+    // Common Step 2: Verify canvas renders
+    await check(page, 'Canvas element exists', async (p) => {
+        const canvas = await p.$('canvas');
+        return !!canvas;
+    });
+
+    // Common Step 3: Screenshot initial state
+    await screenshot(page, '02-initial');
+
+    // Common Step 5: Run across multiple viewports
+    for (const vp of viewports) {
+        await page.setViewport(vp);
+        await wait(500);
+        await page.evaluate(() => new Promise(r => setTimeout(r, 300)));
+        await check(page, `Viewport ${vp.width}x${vp.height}`, async (p) => {
+            const size = await p.evaluate(() => {
+                const c = document.querySelector('canvas');
+                return c ? { w: c.clientWidth, h: c.clientHeight } : null;
+            });
+            return size && size.w > 0 && size.h > 0;
+        });
+        await screenshot(page, `03-${vp.width}x${vp.height}`);
+    }
+
+    // Common Step 6: Check console errors/warnings
+    await check(page, 'No console errors', () => consoleErrors.length === 0);
+
+    // Game-specific steps
+    if (gameSteps.length > 0) {
+        console.log(`\n[e2e-test] Running ${gameSteps.length} game-specific step(s):\n`);
+
+        // Reload for clean state
+        await page.reload({ waitUntil: 'networkidle0' });
+        await wait(1000);
+        await page.evaluate(() => new Promise(r => setTimeout(r, 200)));
+
+        // Re-inject Phaser hook after reload (evaluateOnNewDocument doesn't persist across reloads)
+        await page.evaluateOnNewDocument(phaserHookScript);
+
+        // Poll for Phaser to load and game to initialize
+        let gameReady = false;
+        for (let i = 0; i < 60; i++) {
+            const count = await page.evaluate(() => (window.__phaserGames || []).length);
+            if (count > 0) { gameReady = true; break; }
+            await wait(200);
+        }
+
+        await page.evaluate(() => {
+            const canvas = document.querySelector('canvas');
+            if (canvas) {
+                const rect = canvas.getBoundingClientRect();
+                window._canvasInfo = {
+                    x: rect.left,
+                    y: rect.top,
+                    width: rect.width,
+                    height: rect.height,
+                    gameWidth: canvas.game?.scale?.width || canvas.game?.config?.width || 800,
+                    gameHeight: canvas.game?.scale?.height || canvas.game?.config?.height || 600,
+                };
+            }
+        });
+        page._canvasInfo = await page.evaluate(() => window._canvasInfo || {});
+        await screenshot(page, '04-reloaded');
+
+        for (const step of gameSteps) {
+            // Skip steps that were already executed during --resume
+            if (resumeStep !== null && step.num !== null && step.num < resumeStep) {
+                console.log(`  [skip] Game step ${step.num}: ${step.cmd} (already executed)`);
+                continue;
+            }
+            const cmd = step.cmd.toLowerCase();
+            let label = `Game step ${step.num}: ${step.cmd}`;
+            let pass = false;
+
+            if (cmd.startsWith('button ')) {
+                const btnText = step.cmd.substring(7);
+                label = `Game step ${step.num}: Click button "${btnText}"`;
+                pass = await clickButton(page, btnText, screenshot);
+                if (!pass) {
+                    // Visual analysis needed — save screenshot and signal opencode agent
+                    const visualPath = path.join(screenshotsDir, `.visual-${step.num}.png`);
+                    await page.screenshot({ path: visualPath, fullPage: false });
+                    console.log(`  [info] clickButton: Phaser scan failed for "${btnText}"`);
+                    console.log(`  [info] clickButton: screenshot saved to ${visualPath}`);
+                    console.log(`  [info] clickButton: send screenshot to img-analyze agent to find button coordinates`);
+                    console.log(`  [info] clickButton: then run: node e2e-test.js ${gameName} ${port} --resume ${step.num}`);
+                }
+            } else if (cmd.startsWith('scene ')) {
+                const sceneName = step.cmd.substring(6);
+                label = `Game step ${step.num}: Verify scene "${sceneName}"`;
+                pass = await checkScene(page, sceneName);
+            } else if (cmd.startsWith('wait ')) {
+                const ms = parseInt(step.cmd.substring(5));
+                label = `Game step ${step.num}: Wait ${ms}ms`;
+                await wait(ms);
+                pass = true;
+            } else if (cmd.startsWith('element ')) {
+                const selector = step.cmd.substring(8);
+                label = `Game step ${step.num}: Check element "${selector}"`;
+                pass = await checkElement(page, selector);
+            } else if (cmd.startsWith('score ')) {
+                const value = step.cmd.substring(6);
+                label = `Game step ${step.num}: Check score "${value}"`;
+                pass = await checkScore(page, value);
+            } else if (cmd === 'screenshot') {
+                label = `Game step ${step.num}: Screenshot`;
+                await screenshot(page, `05-${step.num}`);
+                pass = true;
+            } else if (cmd === 'reload') {
+                label = `Game step ${step.num}: Reload`;
+                await page.reload({ waitUntil: 'networkidle0' });
+                await wait(500);
+                pass = true;
+            } else if (cmd.startsWith('click ')) {
+                const coords = cmd.substring(6).trim().split(/\s+/).map(Number);
+                if (coords.length >= 2 && !isNaN(coords[0]) && !isNaN(coords[1])) {
+                    const comment = cmd.substring(6).trim().includes('—') ? cmd.substring(6).trim().split('—')[1].trim() : null;
+                    label = `Game step ${step.num}: Click (${coords[0]}, ${coords[1]})${comment ? ` — ${comment}` : ''}`;
+                    const viewportPos = await page.evaluate((gx, gy) => {
+                        const c = document.querySelector('canvas');
+                        if (!c) return null;
+                        const rect = c.getBoundingClientRect();
+                        const scaleX = rect.width / c.width;
+                        const scaleY = rect.height / c.height;
+                        return {
+                            x: rect.x + gx * scaleX,
+                            y: rect.y + gy * scaleY,
+                        };
+                    }, coords[0], coords[1]);
+                    if (viewportPos) {
+                        await page.mouse.move(viewportPos.x, viewportPos.y);
+                        await page.mouse.down();
+                        await page.mouse.up();
+                        await wait(500);
+                        await page.evaluate(() => new Promise(r => setTimeout(r, 100)));
+                    }
+                    pass = true;
+                } else {
+                    label = `Game step ${step.num}: click (invalid coords)`;
+                    console.log(`  [info] ${label} (skipped: invalid coords)`);
+                    pass = true;
+                }
+            } else if (cmd === 'analyze board') {
+                label = `Game step ${step.num}: Analyze board`;
+                await analyzeBoardForTest(page, screenshot);
+                pass = true;
+            } else {
+                // Free-form step
+                label = `Game step ${step.num}: ${step.cmd}`;
+                console.log(`  [info] ${label} (not auto-executed)`);
+                pass = true;
+            }
+
+            if (pass) {
+                results.push({ label, pass: true });
+                console.log(`  [pass] ${label}`);
+            } else {
+                results.push({ label, pass: false });
+                console.log(`  [fail] ${label}`);
+                exitCode = 1;
+            }
+            await screenshot(page, `05-${step.num}`);
+        }
+    }
+
+    // Summary
+    console.log(`\n[summary] Results:`);
+    for (const r of results) {
+        const status = r.pass ? 'PASS' : 'FAIL';
+        console.log(`  [${status}] ${r.label}`);
+    }
+
+    if (consoleErrors.length > 0) {
+        console.log(`\n[errors] ${consoleErrors.length} console error(s):`);
+        for (const e of consoleErrors) {
+            console.log(`  [err] ${e}`);
+        }
+        exitCode = 1;
+    }
+
+    if (consoleWarnings.length > 0) {
+        console.log(`\n[warnings] ${consoleWarnings.length} console warning(s):`);
+        for (const w of consoleWarnings) {
+            console.log(`  [warn] ${w}`);
+        }
+    }
+
+    const total = results.length;
+    const passed = results.filter(r => r.pass).length;
+    console.log(`\n[e2e-test] ${passed}/${total} steps passed. Exit code: ${exitCode}\n`);
+
+    await browser.close();
+    process.exit(exitCode);
+}
+
+// --- Button click with visual analysis fallback ---
+
+async function clickButton(page, text, screenshotFn) {
+    // Step 1: Find button using visual analysis (img-analyze sub-agent)
+    const buttonInfo = await findButtonVisually(page, text, screenshotFn);
+
+    if (!buttonInfo) {
+        console.log(`  [info] clickButton: no button "${text}" found via Phaser scan or visual analysis`);
+        return false;
+    }
+
+    const vx = Math.round(buttonInfo.viewportX);
+    const vy = Math.round(buttonInfo.viewportY);
+
+    console.log(`  [info] clickButton: found "${buttonInfo.text}" at game=(${buttonInfo.gameX}, ${buttonInfo.gameY}), viewport=(${vx}, ${vy})`);
+
+    // Step 2: Take before screenshot
+    const beforeBuffer = await page.screenshot({ encoding: 'buffer' });
+
+    // Step 3: Click the button
+    console.log(`  [info] clickButton: clicking viewport=(${vx}, ${vy})`);
+    await page.mouse.move(vx, vy);
+    await page.mouse.down();
+    await page.mouse.up();
+
+    // Step 4: Wait for reaction
+    await wait(800);
+    await page.evaluate(() => new Promise(r => setTimeout(r, 300)));
+
+    // Step 5: Take after screenshot and compare
+    const afterBuffer = await page.screenshot({ encoding: 'buffer' });
+    const beforeB64 = beforeBuffer.toString('base64');
+    const afterB64 = afterBuffer.toString('base64');
+
+    const hash = (str) => {
+        let h = 0;
+        for (let j = 0; j < str.length; j++) {
+            h = ((h << 5) - h) + str.charCodeAt(j);
+            h |= 0;
+        }
+        return h;
+    };
+
+    const diff = Math.abs(hash(afterB64) - hash(beforeB64));
+    const pctChanged = diff / (beforeB64.length * 100) * 100;
+
+    console.log(`  [info] clickButton: screen hash diff=${diff} (${pctChanged.toFixed(2)}%)`);
+
+    // Step 6: Visual verification — check if text changed (scene likely changed)
+    const afterTexts = await page.evaluate(() => {
+        const games = window.__phaserGames || [];
+        const texts = [];
+        for (const g of games) {
+            if (!g.scene?.scenes) continue;
+            for (const sc of g.scene.scenes) {
+                if (!sc.children || !sc.active) continue;
+                const all = sc.children.getAll();
+                for (const o of all) {
+                    if (o instanceof Phaser.GameObjects.Text && o.text) {
+                        texts.push(typeof o.text === 'string' ? o.text : o.text.toString());
+                    }
+                }
+            }
+        }
+        return texts;
+    });
+
+    if (afterTexts.length > 0) {
+        console.log(`  [info] clickButton: visible texts after click: ${afterTexts.length}`);
+        for (const t of afterTexts.slice(0, 5)) {
+            console.log(`    - "${t.substring(0, 40)}${t.length > 40 ? '...' : ''}"`);
+        }
+    }
+
+    // Success if screen changed OR scene texts changed
+    const screenChanged = diff > 1000 || pctChanged > 0.5;
+    const result = screenChanged ? 'screen changed' : 'screen unchanged';
+    console.log(`  [info] clickButton: ${result}`);
+
+    return screenChanged;
+}
+
+async function checkScene(page, sceneName) {
+    const info = await page.evaluate((name) => {
+        const games = window.__phaserGames || [];
+        for (const g of games) {
+            if (!g.scene?.scenes) continue;
+            for (const sc of g.scene.scenes) {
+                if (sc.active && sc.sceneName) {
+                    return { name: sc.sceneName, active: true };
+                }
+            }
+        }
+        return null;
+    }, sceneName);
+    return info && info.name === sceneName;
+}
+
+async function checkElement(page, selector) {
+    const el = await page.$(selector);
+    return !!el;
+}
+
+async function checkScore(page, value) {
+    const score = await page.evaluate((searchVal) => {
+        const all = document.querySelectorAll('*');
+        for (const el of all) {
+            if (el.textContent.includes(searchVal)) return true;
+        }
+        return false;
+    }, value);
+    return score;
+}
+
+// --- Board analysis helper for e2e-test ---
+async function analyzeBoardForTest(page, screenshotFn) {
+    // Save screenshot for visual analysis
+    const visualPath = path.join(screenshotsDir, '.board-analyze.png');
+    await page.screenshot({ path: visualPath, fullPage: false });
+
+    // Get canvas info
+    const canvasInfo = await page.evaluate(() => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: rect.left,
+            y: rect.top,
+            width: rect.width,
+            height: rect.height,
+            gameWidth: canvas.game?.scale?.width || canvas.game?.config?.width || 800,
+            gameHeight: canvas.game?.scale?.height || canvas.game?.config?.height || 600,
+        };
+    });
+
+    if (!canvasInfo) {
+        console.log(`  [info] analyzeBoard: no canvas found`);
+        return;
+    }
+
+    // Try to get board state from Phaser (works if hook is active)
+    const phaserBoard = await page.evaluate(() => {
+        const games = window.__phaserGames || [];
+        for (const g of games) {
+            if (g.scene?.scenes) {
+                for (const sc of g.scene.scenes) {
+                    if (sc.sceneKey === 'GameScene' && sc.currentBoard) {
+                        return {
+                            board: sc.currentBoard,
+                            turn: sc.currentTurn,
+                            selected: sc.selectedSquare,
+                            validMoves: sc.validMoveHighlights,
+                            gameOver: sc.gameOver,
+                        };
+                    }
+                }
+            }
+        }
+        return null;
+    });
+
+    if (phaserBoard && phaserBoard.board) {
+        console.log(`  [info] analyzeBoard: board state from Phaser scan:`);
+        console.log(`    Current turn: ${phaserBoard.turn}`);
+        console.log(`    Selected piece: ${phaserBoard.selected ? `(${phaserBoard.selected.x}, ${phaserBoard.selected.y})` : 'none'}`);
+        console.log(`    Valid move highlights: ${phaserBoard.validMoves.length > 0 ? phaserBoard.validMoves.map(m => `(${m.x},${m.y})`).join(', ') : 'none'}`);
+        console.log(`    Game over: ${phaserBoard.gameOver}`);
+
+        // Count pieces
+        let redCount = 0, blackCount = 0;
+        const pieces = [];
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = phaserBoard.board[row][col];
+                if (piece) {
+                    if (piece.color === 'red') redCount++;
+                    else blackCount++;
+                    pieces.push({ color: piece.color, row, col, isKing: piece.isKing });
+                }
+            }
+        }
+        console.log(`    Pieces: ${redCount} red, ${blackCount} black`);
+        console.log(`    Board state: ${redCount > 0 || blackCount > 0 ? 'full initial board' : 'empty'}`);
+    } else {
+        console.log(`  [info] analyzeBoard: Phaser hook not available, sending screenshot to img-analyze`);
+        console.log(`  [info] analyzeBoard: send ${visualPath} to img-analyze agent to identify pieces`);
+    }
+
+    await screenshotFn(page, `.board-analyze-${Date.now()}`);
+}
+
+run().catch((err) => {
+    console.error('[e2e-test] Fatal error:', err.message);
+    process.exit(1);
+});

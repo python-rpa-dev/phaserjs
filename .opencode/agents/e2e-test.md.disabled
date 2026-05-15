@@ -24,14 +24,25 @@ If not, only common steps are run.
 
 Each line is a test step. Supported prefixes:
 
-- `button <label>` — click a button by visible text
+- `button <label>` — find text matching label via Phaser scan, click center, verify screen changed
 - `scene <name>` — verify the game is in a specific scene
 - `wait <ms>` — wait for N milliseconds
 - `element <selector>` — verify an element exists
 - `score <value>` — verify score display contains a value
 - `screenshot` — take a screenshot
 - `reload` — reload the page
+- `click <x> <y>` — click at canvas game coordinates
 - `any other text` — free-form step (logged but not executed)
+
+### Button Click Method
+
+The `button` step uses the text-find sub-agent approach internally:
+1. Hooks `Phaser.Game` constructor to capture game instances
+2. Scans all Phaser Text objects for the matching text
+3. Converts game-space center to viewport coordinates
+4. Physically clicks the viewport position
+5. Waits 800ms then compares before/after screenshots
+6. Reports success if screen changed, failure if no visible change
 
 Example:
 ```

@@ -55,14 +55,28 @@ When verifying a game:
 4. Test settings and toggles
 5. Check across different screen sizes
 
+## Server Commands
+
+Start server:
+```
+shared\start.bat <game> [port]
+```
+
+While the server is running:
+```
+curl http://localhost:8080/switch?game=<name>   — switch game
+curl http://localhost:8080/reload                 — reload connected clients
+curl http://localhost:8080/api/status             — check server status
+```
+
 ## E2E Testing
 
-Use `node .opencode/agents/e2e-test.js <game> [port]` to run automated browser tests.
+Use `node .opencode/agents/e2e-test.js <game> [port]` to run automated browser tests. Default port is 8080.
 
 Each game can define its own test steps in `games/<game>/e2e-test.md` using this format:
 
 ```
-button <label>   — click button by visible text
+button <label>   — click button by visible text (uses visual analysis)
 scene <name>     — verify the game is in a specific scene
 wait <ms>        — wait N milliseconds
 element <sel>    — verify a DOM element exists
@@ -71,7 +85,78 @@ screenshot       — take a screenshot
 reload           — reload the page
 ```
 
+### Button Click Method
+
+The `button` step uses a **visual analysis** approach:
+
+1. Capture a screenshot of the current page
+2. Send the screenshot to the **img-analyze** sub-agent to identify button coordinates
+3. Click at the identified viewport coordinates
+4. Wait 800ms then compare before/after screenshots
+5. Reports success if screen changed, failure if no visible change
+
+### Workflow
+
+1. Run `e2e-test.js` — it runs all steps until a button click is needed
+2. When a button step fails (Phaser hook not available), it saves a screenshot and signals:
+   ```
+   send screenshot to img-analyze agent to find button coordinates
+   then run: node e2e-test.js <game> <port> --resume <step>
+   ```
+3. Send the saved screenshot (`.visual-<step>.png`) to **img-analyze** to get coordinates
+4. Click the button using `node .opencode/agents/btn-click.js <port> <x> <y>`
+5. Resume the test with `--resume <step>` to skip already-executed steps
+
 Screenshots are saved to `e2e-screenshots/<game>/`. Add this to `.gitignore` to avoid committing them.
 
 Exit code 0 = all pass, 1 = any failure.
+
+## Text-Find Agent
+
+Find text in Phaser games and print coordinates. Hooks Phaser.Game constructor to access Text objects directly.
+
+```
+node .opencode/agents/text-find.js [port] [text]
+```
+
+Example:
+```
+node .opencode/agents/text-find.js 8080 "vs AI"
+```
+
+Outputs game-space and viewport coordinates (left/top, right/bottom, center) for each text match.
+
+## Button-Click Agent (Visual Analysis)
+
+Open a Puppeteer session, capture a screenshot, and click at specific viewport coordinates.
+For checkers games, automatically analyzes the board state and prints a summary.
+
+### Workflow
+
+1. Capture screenshot: `node .opencode/agents/btn-click.js [port] [game]`
+2. Send screenshot to **img-analyze** sub-agent to identify button coordinates or board pieces
+3. Click using returned coordinates: `node .opencode/agents/btn-click.js <port> <x> <y>`
+4. Compare before/after screenshots to verify the click
+5. For checkers: board state is automatically analyzed and printed (piece count, turn, selected piece, valid moves)
+
+### Usage
+
+```
+# Just capture
+node .opencode/agents/btn-click.js 8080
+
+# Click at coordinates
+node .opencode/agents/btn-click.js 8080 704 398
+```
+
+Screenshots saved to `e2e-screenshots/btn-click/`.
+
+### Board Analysis Output
+
+For checkers games, after capturing or clicking, prints:
+- Piece count (red/black)
+- Current turn
+- Selected piece (if any)
+- Valid move highlights (if any)
+- Board state summary (e.g., "full initial board")
 
