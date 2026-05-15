@@ -40,6 +40,16 @@ function initSounds() {
     return window._siSounds;
 }
 
+// Shared texture creation helpers
+function createPlayerTexture(scene) {
+    const g = scene.make.graphics({ x: 0, y: 0, add: false });
+    g.fillStyle(0x00ff00);
+    g.fillTriangle(12, 0, 0, 12, 24, 12);
+    g.fillRect(8, 12, 3, 3); g.fillRect(13, 12, 3, 3);
+    g.fillRect(4, 15, 16, 3); g.fillRect(2, 18, 20, 3);
+    g.generateTexture('player', 24, 21); g.destroy();
+}
+
 class StartScene extends Phaser.Scene {
     constructor() { super('StartScene'); }
 
@@ -85,13 +95,7 @@ class StartScene extends Phaser.Scene {
     }
 
     createTextures() {
-        const g = this.make.graphics({ x: 0, y: 0, add: false });
-        g.fillStyle(0x00ff00);
-        g.fillTriangle(8, 0, 0, 16, 16, 16);
-        g.fillRect(6, 16, 4, 4); g.fillRect(14, 16, 4, 4);
-        g.fillRect(4, 20, 24, 4); g.fillRect(2, 24, 28, 4);
-        g.generateTexture('player', 32, 28); g.destroy();
-
+        createPlayerTexture(this);
         let gr;
         gr = this.make.graphics({ x: 0, y: 0, add: false });
         gr.fillStyle(0xff0000);
@@ -156,20 +160,12 @@ class StartScene extends Phaser.Scene {
 class BootScene extends Phaser.Scene {
     constructor() { super('BootScene'); }
     preload() {
-        this.createPlayerTexture();
+        createPlayerTexture(this);
         this.createAlienTextures();
         this.createBulletTextures();
         this.createExplosionTexture();
         this.createBarrierTextures();
         initSounds();
-    }
-    createPlayerTexture() {
-        const g = this.make.graphics({ x: 0, y: 0, add: false });
-        g.fillStyle(0x00ff00);
-        g.fillTriangle(8, 0, 0, 16, 16, 16);
-        g.fillRect(6, 16, 4, 4); g.fillRect(14, 16, 4, 4);
-        g.fillRect(4, 20, 24, 4); g.fillRect(2, 24, 28, 4);
-        g.generateTexture('player', 32, 28); g.destroy();
     }
     createAlienTextures() {
         let g;

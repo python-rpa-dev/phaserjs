@@ -22,10 +22,11 @@ Then open `http://localhost:8080`.
 ## Game Features
 
 ### Player
-- Green ship sprite (programmatically generated)
+- Green ship sprite (programmatically generated, symmetric design)
 - Left/right movement via arrow keys
 - Shooting via spacebar (0.3s fire rate, max 3 bullets on screen)
 - 3 lives with 2-second invulnerability flash on hit (alien bullets pass through during invulnerability)
+- 24x21 pixel texture at 2x scale
 
 ### Aliens
 - 5 rows x 11 columns grid (55 total)
@@ -116,6 +117,7 @@ All sounds generated programmatically — no external audio files:
 - Scene restart goes through BootScene to ensure clean state
 - Audio context stored globally (`window._siAudioContext`) to survive scene transitions
 - 2-second invulnerability after player hit (alien bullets pass through)
+- Player texture created via shared function (single source of truth for ship shape)
 
 ## Ideas
 
